@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  xmlns:tns="http://example.com/photos"
+  targetNamespace="http://example.com/photos" name="PhotoService">
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://example.com/photos" elementFormDefault="qualified">
+      <xsd:element name="UploadPhoto">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="title" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="UploadPhotoResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="photoId" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="UploadFault">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="reason" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetPhoto">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="photoId" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetPhotoResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="title" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="UploadPhotoRequest">
+    <wsdl:part name="body" element="tns:UploadPhoto"/>
+    <wsdl:part name="photo" type="xsd:base64Binary"/>
+    <wsdl:part name="thumbnail" type="xsd:base64Binary"/>
+  </wsdl:message>
+  <wsdl:message name="UploadPhotoResponseMessage">
+    <wsdl:part name="body" element="tns:UploadPhotoResponse"/>
+  </wsdl:message>
+  <wsdl:message name="UploadFaultMessage">
+    <wsdl:part name="fault" element="tns:UploadFault"/>
+  </wsdl:message>
+  <wsdl:message name="GetPhotoRequest">
+    <wsdl:part name="body" element="tns:GetPhoto"/>
+  </wsdl:message>
+  <wsdl:message name="GetPhotoResponseMessage">
+    <wsdl:part name="body" element="tns:GetPhotoResponse"/>
+  </wsdl:message>
+  <wsdl:portType name="PhotoPortType">
+    <wsdl:operation name="UploadPhoto">
+      <wsdl:input message="tns:UploadPhotoRequest"/>
+      <wsdl:output message="tns:UploadPhotoResponseMessage"/>
+      <wsdl:fault name="UploadFault" message="tns:UploadFaultMessage"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetPhoto">
+      <wsdl:input message="tns:GetPhotoRequest"/>
+      <wsdl:output message="tns:GetPhotoResponseMessage"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="PhotoBinding" type="tns:PhotoPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="UploadPhoto">
+      <soap:operation soapAction="http://example.com/photos/UploadPhoto"/>
+      <wsdl:input>
+        <mime:multipartRelated>
+          <mime:part>
+            <soap:body parts="body" use="literal"/>
+          </mime:part>
+          <mime:part>
+            <mime:content part="photo" type="image/jpeg"/>
+          </mime:part>
+          <mime:part>
+            <mime:content part="thumbnail" type="image/*"/>
+          </mime:part>
+        </mime:multipartRelated>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="UploadFault">
+        <soap:fault name="UploadFault" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="GetPhoto">
+      <soap:operation soapAction="http://example.com/photos/GetPhoto"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="PhotoService">
+    <wsdl:port name="PhotoPort" binding="tns:PhotoBinding">
+      <soap:address location="https://photos.example.com/soap"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>
