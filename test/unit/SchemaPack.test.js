@@ -999,11 +999,31 @@ describe('merge and validate', function () {
     });
   });
 
-  it('Should throw an error when no root file found', function (done) {
+  it('Should use the only WSDL with a service as root when it references no other file', function (done) {
     let folderPath = path.join(__dirname, SEPARATED_FILES, '/noRootFile'),
       array = [
         { fileName: folderPath + '/Services.wsdl' },
         { fileName: folderPath + '/Types.xsd' }
+      ];
+    const schemaPack = new SchemaPack({ type: 'folder', data: array }, {});
+    schemaPack.mergeAndValidate((err, status) => {
+      if (err) {
+        expect.fail(null, null, err);
+      }
+      expect(status.result).to.equal(true);
+      schemaPack.convert((error, result) => {
+        expect(error).to.equal(null);
+        expect(result.output[0].data.info.name).to.equal('LTSService');
+        done();
+      });
+    });
+  });
+
+  it('Should throw an error when no file in the folder has a service', function (done) {
+    let folderPath = path.join(__dirname, SEPARATED_FILES, '/noRootFile'),
+      array = [
+        { fileName: folderPath + '/Types.xsd' },
+        { fileName: path.join(__dirname, '../data/multiFile/wsdl-test-6-wsdl20-include/interface.wsdl') }
       ];
     const schemaPack = new SchemaPack({ type: 'folder', data: array }, {});
     schemaPack.mergeAndValidate((err, status) => {

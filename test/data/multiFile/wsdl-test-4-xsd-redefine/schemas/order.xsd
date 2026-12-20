@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Imported by root.wsdl. Redefines Address from base/address.xsd to add a country field. -->
+<xsd:schema
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:ord="http://example.com/orders/schema"
+    targetNamespace="http://example.com/orders/schema"
+    elementFormDefault="qualified">
+  <xsd:redefine schemaLocation="base/address.xsd">
+    <xsd:complexType name="Address">
+      <xsd:complexContent>
+        <xsd:extension base="ord:Address">
+          <xsd:sequence>
+            <xsd:element name="country" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:extension>
+      </xsd:complexContent>
+    </xsd:complexType>
+  </xsd:redefine>
+  <xsd:element name="CreateOrderRequest">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="customerId" type="xsd:string"/>
+        <xsd:element name="shippingAddress" type="ord:Address"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+  <xsd:element name="CreateOrderResponse">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="orderId" type="xsd:string"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+</xsd:schema>

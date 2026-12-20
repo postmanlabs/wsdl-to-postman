@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TEST 1: everything in one file, no references.
+  Same operations and fields as wsdl-multi-file, so the bodies can be compared.
+-->
+<wsdl:definitions
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:tns="http://example.com/orders/single"
+    targetNamespace="http://example.com/orders/single"
+    name="OrderServiceSingleFile">
+
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://example.com/orders/single" elementFormDefault="qualified">
+
+      <xsd:complexType name="Address">
+        <xsd:sequence>
+          <xsd:element name="street" type="xsd:string"/>
+          <xsd:element name="city" type="xsd:string"/>
+          <xsd:element name="postalCode" type="xsd:string"/>
+          <xsd:element name="country" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="Money">
+        <xsd:sequence>
+          <xsd:element name="amount" type="xsd:decimal"/>
+          <xsd:element name="currency" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:simpleType name="OrderStatus">
+        <xsd:restriction base="xsd:string">
+          <xsd:enumeration value="PENDING"/>
+          <xsd:enumeration value="CONFIRMED"/>
+          <xsd:enumeration value="SHIPPED"/>
+          <xsd:enumeration value="CANCELLED"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+
+      <xsd:complexType name="LineItem">
+        <xsd:sequence>
+          <xsd:element name="sku" type="xsd:string"/>
+          <xsd:element name="quantity" type="xsd:positiveInteger"/>
+          <xsd:element name="unitPrice" type="tns:Money"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="Customer">
+        <xsd:sequence>
+          <xsd:element name="customerId" type="xsd:string"/>
+          <xsd:element name="name" type="xsd:string"/>
+          <xsd:element name="email" type="xsd:string"/>
+          <xsd:element name="billingAddress" type="tns:Address"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="Order">
+        <xsd:sequence>
+          <xsd:element name="orderId" type="xsd:string"/>
+          <xsd:element name="status" type="tns:OrderStatus"/>
+          <xsd:element name="customer" type="tns:Customer"/>
+          <xsd:element name="lineItem" type="tns:LineItem" maxOccurs="unbounded"/>
+          <xsd:element name="total" type="tns:Money"/>
+          <xsd:element name="createdAt" type="xsd:dateTime"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:element name="CreateOrderRequest">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="customerId" type="xsd:string"/>
+            <xsd:element name="shippingAddress" type="tns:Address"/>
+            <xsd:element name="lineItem" type="tns:LineItem" maxOccurs="unbounded"/>
+            <xsd:element name="notes" type="xsd:string" minOccurs="0"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="CreateOrderResponse">
+        <xsd:complexType>
+          <xsd:sequence><xsd:element name="order" type="tns:Order"/></xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetOrderRequest">
+        <xsd:complexType>
+          <xsd:sequence><xsd:element name="orderId" type="xsd:string"/></xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetOrderResponse">
+        <xsd:complexType>
+          <xsd:sequence><xsd:element name="order" type="tns:Order"/></xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="CancelOrderRequest">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="orderId" type="xsd:string"/>
+            <xsd:element name="reason" type="xsd:string" minOccurs="0"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="CancelOrderResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="orderId" type="xsd:string"/>
+            <xsd:element name="status" type="tns:OrderStatus"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetCustomerRequest">
+        <xsd:complexType>
+          <xsd:sequence><xsd:element name="customerId" type="xsd:string"/></xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetCustomerResponse">
+        <xsd:complexType>
+          <xsd:sequence><xsd:element name="customer" type="tns:Customer"/></xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="OrderFault">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="code" type="xsd:int"/>
+            <xsd:element name="message" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+
+  <wsdl:message name="CreateOrderRequest"><wsdl:part name="parameters" element="tns:CreateOrderRequest"/></wsdl:message>
+  <wsdl:message name="CreateOrderResponse"><wsdl:part name="parameters" element="tns:CreateOrderResponse"/></wsdl:message>
+  <wsdl:message name="GetOrderRequest"><wsdl:part name="parameters" element="tns:GetOrderRequest"/></wsdl:message>
+  <wsdl:message name="GetOrderResponse"><wsdl:part name="parameters" element="tns:GetOrderResponse"/></wsdl:message>
+  <wsdl:message name="CancelOrderRequest"><wsdl:part name="parameters" element="tns:CancelOrderRequest"/></wsdl:message>
+  <wsdl:message name="CancelOrderResponse"><wsdl:part name="parameters" element="tns:CancelOrderResponse"/></wsdl:message>
+  <wsdl:message name="GetCustomerRequest"><wsdl:part name="parameters" element="tns:GetCustomerRequest"/></wsdl:message>
+  <wsdl:message name="GetCustomerResponse"><wsdl:part name="parameters" element="tns:GetCustomerResponse"/></wsdl:message>
+  <wsdl:message name="OrderFault"><wsdl:part name="fault" element="tns:OrderFault"/></wsdl:message>
+
+  <wsdl:portType name="OrderPortType">
+    <wsdl:operation name="CreateOrder">
+      <wsdl:input message="tns:CreateOrderRequest"/>
+      <wsdl:output message="tns:CreateOrderResponse"/>
+      <wsdl:fault name="OrderFault" message="tns:OrderFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetOrder">
+      <wsdl:input message="tns:GetOrderRequest"/>
+      <wsdl:output message="tns:GetOrderResponse"/>
+      <wsdl:fault name="OrderFault" message="tns:OrderFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="CancelOrder">
+      <wsdl:input message="tns:CancelOrderRequest"/>
+      <wsdl:output message="tns:CancelOrderResponse"/>
+      <wsdl:fault name="OrderFault" message="tns:OrderFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetCustomer">
+      <wsdl:input message="tns:GetCustomerRequest"/>
+      <wsdl:output message="tns:GetCustomerResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="OrderServiceSoap11Binding" type="tns:OrderPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="CreateOrder">
+      <soap:operation soapAction="http://example.com/orders/CreateOrder"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="OrderFault"><soap:fault name="OrderFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="GetOrder">
+      <soap:operation soapAction="http://example.com/orders/GetOrder"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="OrderFault"><soap:fault name="OrderFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="CancelOrder">
+      <soap:operation soapAction="http://example.com/orders/CancelOrder"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="OrderFault"><soap:fault name="OrderFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="GetCustomer">
+      <soap:operation soapAction="http://example.com/orders/GetCustomer"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:binding name="OrderServiceSoap12Binding" type="tns:OrderPortType">
+    <soap12:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="CreateOrder">
+      <soap12:operation soapAction="http://example.com/orders/CreateOrder"/>
+      <wsdl:input><soap12:body use="literal"/></wsdl:input>
+      <wsdl:output><soap12:body use="literal"/></wsdl:output>
+      <wsdl:fault name="OrderFault"><soap12:fault name="OrderFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="GetOrder">
+      <soap12:operation soapAction="http://example.com/orders/GetOrder"/>
+      <wsdl:input><soap12:body use="literal"/></wsdl:input>
+      <wsdl:output><soap12:body use="literal"/></wsdl:output>
+      <wsdl:fault name="OrderFault"><soap12:fault name="OrderFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="CancelOrder">
+      <soap12:operation soapAction="http://example.com/orders/CancelOrder"/>
+      <wsdl:input><soap12:body use="literal"/></wsdl:input>
+      <wsdl:output><soap12:body use="literal"/></wsdl:output>
+      <wsdl:fault name="OrderFault"><soap12:fault name="OrderFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="GetCustomer">
+      <soap12:operation soapAction="http://example.com/orders/GetCustomer"/>
+      <wsdl:input><soap12:body use="literal"/></wsdl:input>
+      <wsdl:output><soap12:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="OrderServiceSingleFile">
+    <wsdl:port name="OrderServiceSoap11Port" binding="tns:OrderServiceSoap11Binding">
+      <soap:address location="http://localhost:8080/orders/soap11"/>
+    </wsdl:port>
+    <wsdl:port name="OrderServiceSoap12Port" binding="tns:OrderServiceSoap12Binding">
+      <soap12:address location="http://localhost:8080/orders/soap12"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

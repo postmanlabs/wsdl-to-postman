@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Imported by interfaces/order-interface.wsdl via xsd:import.
+  References:
+    xsd:include -> common/order-types.xsd     (same namespace, ord)
+    xsd:import  -> customer.xsd               (namespace cust)
+    xsd:import  -> common/common.xsd          (namespace cmn)
+-->
+<xsd:schema
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:ord="http://example.com/orders/schema"
+    xmlns:cust="http://example.com/customers/schema"
+    xmlns:cmn="http://example.com/common/schema"
+    targetNamespace="http://example.com/orders/schema"
+    elementFormDefault="qualified">
+
+  <xsd:include schemaLocation="common/order-types.xsd"/>
+  <xsd:import namespace="http://example.com/customers/schema" schemaLocation="customer.xsd"/>
+  <xsd:import namespace="http://example.com/common/schema" schemaLocation="common/common.xsd"/>
+
+  <xsd:element name="CreateOrderRequest">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="customerId" type="xsd:string"/>
+        <xsd:element name="shippingAddress" type="cmn:Address"/>
+        <xsd:element name="lineItem" type="ord:LineItem" maxOccurs="unbounded"/>
+        <xsd:element name="notes" type="xsd:string" minOccurs="0"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+
+  <xsd:element name="CreateOrderResponse">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="order" type="ord:Order"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+
+  <xsd:element name="GetOrderRequest">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="orderId" type="xsd:string"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+
+  <xsd:element name="GetOrderResponse">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="order" type="ord:Order"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+
+  <xsd:element name="CancelOrderRequest">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="orderId" type="xsd:string"/>
+        <xsd:element name="reason" type="xsd:string" minOccurs="0"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+
+  <xsd:element name="CancelOrderResponse">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="orderId" type="xsd:string"/>
+        <xsd:element name="status" type="ord:OrderStatus"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+
+  <xsd:element name="OrderFault">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="code" type="xsd:int"/>
+        <xsd:element name="message" type="xsd:string"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+
+  <!-- Uses types from all three referenced schemas, so any unresolved file shows up here -->
+  <xsd:complexType name="Order">
+    <xsd:sequence>
+      <xsd:element name="orderId" type="xsd:string"/>
+      <xsd:element name="status" type="ord:OrderStatus"/>
+      <xsd:element name="customer" type="cust:Customer"/>
+      <xsd:element name="lineItem" type="ord:LineItem" maxOccurs="unbounded"/>
+      <xsd:element name="total" type="cmn:Money"/>
+      <xsd:element name="createdAt" type="xsd:dateTime"/>
+    </xsd:sequence>
+  </xsd:complexType>
+</xsd:schema>
