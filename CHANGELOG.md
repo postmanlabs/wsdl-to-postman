@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+-   `requestType: 'SOAP'` option that generates a v3 collection of `soap-request` items, with SwA and MTOM attachments, WS-Security auth and fault examples.
+-   `syncV3Collection(latest, existing, { syncExamples, deleteOrphanedRequests })` to merge a regenerated v3 collection into an existing one.
+
 ## [v3.0.0] - 2026-10-21
 
 ### Breaking Changes

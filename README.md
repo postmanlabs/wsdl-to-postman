@@ -7,6 +7,37 @@ browserify index.js --standalone xsd2jsonschemafaker > xsd2jsonschemafaker.js
 
 Check out complete list of options and their usage at [OPTIONS.md](/OPTIONS.md)
 
+## SOAP requests (v3 collections)
+
+With `requestType: 'SOAP'` the converter generates a Postman v3 collection instead of a v2.1 one. SOAP 1.1 and 1.2 operations become `soap-request` items, and operations bound to plain HTTP become `http-request` items.
+
+```javascript
+const { convert } = require('@postman/wsdl-to-postman');
+
+convert({ type: 'string', data: wsdl }, { requestType: 'SOAP' }, (err, result) => {
+  // result.output[0] is { type: 'collection', collectionVersion: 'v3', data: { collection } }
+});
+```
+
+- The SOAP version goes in `settings.soapVersion` and the SOAP action in `action`. No `Content-Type` or `SOAPAction` header is written, because the runtime derives both.
+- `mime:multipartRelated` input parts become `body.attachments` rows with `settings.attachmentMode: 'swa'`, and only the SOAP body part goes in the envelope. A binding that references a `wsoma:OptimizedMimeSerialization` policy gets `settings.attachmentMode: 'mtom'`.
+- A `sp:UsernameToken` policy becomes `ws-security` auth with empty credentials, instead of a `wsse:Security` header in the envelope. SAML and transport binding headers stay in the envelope.
+- Each output becomes a `soap-example` with status 200, and each fault becomes one with status 500 and a `soap:Fault` envelope.
+- Sample values are the same on every run, so regenerating from an unchanged definition gives the same collection.
+
+`syncV3Collection(latest, existing, options)` merges a freshly generated collection into one the user already has, and returns `{ collection }` for the caller to diff. Both collection arguments are `{ collection }` definitions and neither is changed. It follows the spec-to-collection sync of the other specification types.
+
+- Ids are kept on every matched node, and new nodes have no id.
+- Requests are matched by name within the same SOAP version. A request whose name changed on either side is matched by its SOAP action.
+- The definition owns the request name, description, `url`, `action`, the shape of `body.content`, `settings.soapVersion`, a declared `settings.attachmentMode`, and which examples exist.
+- The user keeps headers, scripts, auth, schema, other settings and attachment files.
+- Examples are paired by status code in order. Examples with a status code the definition no longer has are removed, and extra examples with a status code it still has are kept.
+
+| Option | Default | When `true` | When `false` |
+| --- | --- | --- | --- |
+| `syncExamples` | `false` | Sample values from the definition replace the user's values in envelopes, bodies, headers and examples. | The user's values are kept wherever the element or key still exists. |
+| `deleteOrphanedRequests` | `false` | Requests and folders the definition no longer has are removed. | They are kept. |
+
 ## Command Line Interface
 
 The converter can be used as a CLI tool as well. The following [command line options](#options) are available.
@@ -47,6 +78,11 @@ The converter can be used as a CLI tool as well. The following [command line opt
 - Takes a specification (spec.wsdl) as an input and writes to a file (collection.json) with pretty printing and using provided options
 ```terminal
 $ wsdl2postman -s spec.wsdl -o collection.json -p -O folderStrategy=Service
+```
+
+- Takes a specification (spec.wsdl) as an input and writes a v3 collection of SOAP requests to a file (collection.json)
+```terminal
+$ wsdl2postman -s spec.wsdl -o collection.json -p -O requestType=SOAP
 ```
 
 - Takes a specification (spec.wsdl) as an input and writes to a file (collection.json) with pretty printing and using provided options via config file

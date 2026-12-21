@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+  xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/"
+  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy"
+  xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd"
+  xmlns:wsoma="http://schemas.xmlsoap.org/ws/2004/09/policy/optimizedmimeserialization"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  xmlns:tns="http://example.com/documents"
+  targetNamespace="http://example.com/documents" name="DocumentService">
+  <wsp:Policy wsu:Id="MtomPolicy">
+    <wsp:ExactlyOne>
+      <wsp:All>
+        <wsoma:OptimizedMimeSerialization/>
+      </wsp:All>
+    </wsp:ExactlyOne>
+  </wsp:Policy>
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://example.com/documents" elementFormDefault="qualified">
+      <xsd:element name="StoreDocument">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="fileName" type="xsd:string"/>
+            <xsd:element name="content" type="xsd:base64Binary"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="StoreDocumentResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="documentId" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="StoreDocumentRequest">
+    <wsdl:part name="parameters" element="tns:StoreDocument"/>
+  </wsdl:message>
+  <wsdl:message name="StoreDocumentResponseMessage">
+    <wsdl:part name="parameters" element="tns:StoreDocumentResponse"/>
+  </wsdl:message>
+  <wsdl:portType name="DocumentPortType">
+    <wsdl:operation name="StoreDocument">
+      <wsdl:input message="tns:StoreDocumentRequest"/>
+      <wsdl:output message="tns:StoreDocumentResponseMessage"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="DocumentMtomBinding" type="tns:DocumentPortType">
+    <wsp:PolicyReference URI="#MtomPolicy"/>
+    <soap12:binding transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="StoreDocument">
+      <soap12:operation soapAction="http://example.com/documents/StoreDocument" style="document"/>
+      <wsdl:input>
+        <soap12:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="DocumentPlainBinding" type="tns:DocumentPortType">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="StoreDocument">
+      <soap:operation soapAction="http://example.com/documents/StoreDocument" style="document"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="DocumentService">
+    <wsdl:port name="DocumentMtomPort" binding="tns:DocumentMtomBinding">
+      <soap12:address location="https://docs.example.com/mtom"/>
+    </wsdl:port>
+    <wsdl:port name="DocumentPlainPort" binding="tns:DocumentPlainBinding">
+      <soap:address location="https://docs.example.com/plain"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

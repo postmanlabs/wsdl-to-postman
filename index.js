@@ -1,8 +1,11 @@
 'use strict';
 
 const {
-  SchemaPack
-} = require('./lib/SchemaPack.js');
+    SchemaPack
+  } = require('./lib/SchemaPack.js'),
+  {
+    syncV3Collection
+  } = require('./lib/V3CollectionSync.js');
 
 module.exports = {
   convert: function (input, options, cb) {
@@ -31,6 +34,8 @@ module.exports = {
   getOptions: function (mode, criteria) {
     return SchemaPack.getOptions(mode, criteria);
   },
+
+  syncV3Collection,
 
   SchemaPack
 };
