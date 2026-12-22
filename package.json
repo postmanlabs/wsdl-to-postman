@@ -55,7 +55,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@xmldom/xmldom": "^0.9.11",
+    "@xmldom/xmldom": "^0.9.12",
     "ajv": "^8.1.0",
     "clone": "^2.1.2",
     "commander": "^8.2.0",
