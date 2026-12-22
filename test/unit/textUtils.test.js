@@ -1,6 +1,8 @@
 const expect = require('chai').expect,
   {
     getLastSegmentURL,
+    getFileNameFromPath,
+    getFolderNameFromPath,
     stringIsAValidUrl,
     stringIsValidURLFilePath,
     hash,
@@ -172,5 +174,25 @@ describe('Text Utils fixComments', function () {
       </xsd:sequence>
   </xsd:complexType>
 </xsd:element>`);
+  });
+});
+
+describe('Text Utils getFileNameFromPath and getFolderNameFromPath', function () {
+  [
+    ['a relative path', 'schemas/common/order-types.xsd', 'order-types.xsd', 'schemas/common/'],
+    ['a path from the spec root', '/schemas/order.xsd', 'order.xsd', '/schemas/'],
+    ['a Windows path', 'D:\\repo\\multiFile\\schemas\\order.xsd', 'order.xsd', 'D:\\repo\\multiFile\\schemas\\'],
+    ['a path mixing both separators', 'D:\\repo/schemas\\order.xsd', 'order.xsd', 'D:\\repo/schemas\\'],
+    ['a file name alone', 'order.xsd', 'order.xsd', '']
+  ].forEach(([description, filePath, fileName, folder]) => {
+    it(`Should split ${description}`, function () {
+      expect(getFileNameFromPath(filePath)).to.equal(fileName);
+      expect(getFolderNameFromPath(filePath)).to.equal(folder);
+    });
+  });
+
+  it('Should return an empty string for an empty path', function () {
+    expect(getFileNameFromPath('')).to.equal('');
+    expect(getFolderNameFromPath(undefined)).to.equal('');
   });
 });

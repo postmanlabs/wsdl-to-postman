@@ -12,6 +12,7 @@
 -   Multi-file WSDLs: imports and includes are found by their location before their namespace, so a schema pulled in with `xsd:include` is no longer dropped.
 -   Multi-file WSDLs: `xsd:redefine`, `wsdl:import` and WSDL 2.0 `include` are merged instead of failing or losing types.
 -   A folder holding one WSDL that references no other file is converted instead of failing with "doesn't contain any root file".
+-   Multi-file WSDLs given with Windows paths find their imports and includes by location.
 -   Fields of a type from another schema get that schema's prefix, and every prefix used in a request body is declared.
 
 ## [v3.0.0] - 2026-10-21
