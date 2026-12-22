@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TEST 7: a schema file with a .xml extension instead of .xsd.
+  References:
+    xsd:import -> schemas/order-schema.xml
+-->
+<wsdl:definitions
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:ord="http://example.com/orders/schema"
+    xmlns:tns="http://example.com/orders/service"
+    targetNamespace="http://example.com/orders/service"
+    name="OrderServiceXmlSchema">
+
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://example.com/orders/service">
+      <xsd:import namespace="http://example.com/orders/schema" schemaLocation="schemas/order-schema.xml"/>
+    </xsd:schema>
+  </wsdl:types>
+
+  <wsdl:message name="CreateOrderRequest"><wsdl:part name="parameters" element="ord:CreateOrderRequest"/></wsdl:message>
+  <wsdl:message name="CreateOrderResponse"><wsdl:part name="parameters" element="ord:CreateOrderResponse"/></wsdl:message>
+
+  <wsdl:portType name="OrderPortType">
+    <wsdl:operation name="CreateOrder">
+      <wsdl:input message="tns:CreateOrderRequest"/>
+      <wsdl:output message="tns:CreateOrderResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="OrderSoapBinding" type="tns:OrderPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="CreateOrder">
+      <soap:operation soapAction="http://example.com/orders/CreateOrder"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="OrderServiceXmlSchema">
+    <wsdl:port name="OrderSoapPort" binding="tns:OrderSoapBinding">
+      <soap:address location="http://localhost:8080/orders"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

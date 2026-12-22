@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Imported by root.wsdl via wsdl:import.
+  References:
+    xsd:import -> ../schemas/order.xsd     (namespace ord)
+    xsd:import -> ../schemas/customer.xsd  (namespace cust)
+-->
+<wsdl:definitions
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:ord="http://example.com/orders/schema"
+    xmlns:cust="http://example.com/customers/schema"
+    xmlns:intf="http://example.com/orders/interface"
+    targetNamespace="http://example.com/orders/interface"
+    name="OrderInterface">
+
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://example.com/orders/interface">
+      <xsd:import namespace="http://example.com/orders/schema" schemaLocation="../schemas/order.xsd"/>
+      <xsd:import namespace="http://example.com/customers/schema" schemaLocation="../schemas/customer.xsd"/>
+    </xsd:schema>
+  </wsdl:types>
+
+  <wsdl:message name="CreateOrderRequest">
+    <wsdl:part name="parameters" element="ord:CreateOrderRequest"/>
+  </wsdl:message>
+  <wsdl:message name="CreateOrderResponse">
+    <wsdl:part name="parameters" element="ord:CreateOrderResponse"/>
+  </wsdl:message>
+  <wsdl:message name="GetOrderRequest">
+    <wsdl:part name="parameters" element="ord:GetOrderRequest"/>
+  </wsdl:message>
+  <wsdl:message name="GetOrderResponse">
+    <wsdl:part name="parameters" element="ord:GetOrderResponse"/>
+  </wsdl:message>
+  <wsdl:message name="CancelOrderRequest">
+    <wsdl:part name="parameters" element="ord:CancelOrderRequest"/>
+  </wsdl:message>
+  <wsdl:message name="CancelOrderResponse">
+    <wsdl:part name="parameters" element="ord:CancelOrderResponse"/>
+  </wsdl:message>
+  <wsdl:message name="OrderFault">
+    <wsdl:part name="fault" element="ord:OrderFault"/>
+  </wsdl:message>
+  <wsdl:message name="GetCustomerRequest">
+    <wsdl:part name="parameters" element="cust:GetCustomerRequest"/>
+  </wsdl:message>
+  <wsdl:message name="GetCustomerResponse">
+    <wsdl:part name="parameters" element="cust:GetCustomerResponse"/>
+  </wsdl:message>
+
+  <wsdl:portType name="OrderPortType">
+    <wsdl:operation name="CreateOrder">
+      <wsdl:input message="intf:CreateOrderRequest"/>
+      <wsdl:output message="intf:CreateOrderResponse"/>
+      <wsdl:fault name="OrderFault" message="intf:OrderFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetOrder">
+      <wsdl:input message="intf:GetOrderRequest"/>
+      <wsdl:output message="intf:GetOrderResponse"/>
+      <wsdl:fault name="OrderFault" message="intf:OrderFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="CancelOrder">
+      <wsdl:input message="intf:CancelOrderRequest"/>
+      <wsdl:output message="intf:CancelOrderResponse"/>
+      <wsdl:fault name="OrderFault" message="intf:OrderFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetCustomer">
+      <wsdl:input message="intf:GetCustomerRequest"/>
+      <wsdl:output message="intf:GetCustomerResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+</wsdl:definitions>

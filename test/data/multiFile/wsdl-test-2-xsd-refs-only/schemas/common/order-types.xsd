@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Pulled into schemas/order.xsd via xsd:include, so it shares the ord namespace.
+  References:
+    xsd:import -> common.xsd  (namespace cmn, same folder)
+-->
+<xsd:schema
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:ord="http://example.com/orders/schema"
+    xmlns:cmn="http://example.com/common/schema"
+    targetNamespace="http://example.com/orders/schema"
+    elementFormDefault="qualified">
+
+  <xsd:import namespace="http://example.com/common/schema" schemaLocation="common.xsd"/>
+
+  <xsd:simpleType name="OrderStatus">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="PENDING"/>
+      <xsd:enumeration value="CONFIRMED"/>
+      <xsd:enumeration value="SHIPPED"/>
+      <xsd:enumeration value="CANCELLED"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+
+  <xsd:complexType name="LineItem">
+    <xsd:sequence>
+      <xsd:element name="sku" type="xsd:string"/>
+      <xsd:element name="quantity" type="xsd:positiveInteger"/>
+      <xsd:element name="unitPrice" type="cmn:Money"/>
+    </xsd:sequence>
+  </xsd:complexType>
+</xsd:schema>

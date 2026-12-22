@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TEST 6: WSDL 2.0 with wsdl:include.
+  References:
+    include -> interface.wsdl  (same targetNamespace; holds the types and the interface)
+  This file only has the binding and the service.
+-->
+<description
+    xmlns="http://www.w3.org/ns/wsdl"
+    xmlns:wsoap="http://www.w3.org/ns/wsdl/soap"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:tns="http://example.com/orders/wsdl20"
+    targetNamespace="http://example.com/orders/wsdl20">
+
+  <include location="interface.wsdl"/>
+
+  <binding name="OrderSoapBinding" interface="tns:OrderInterface"
+      type="http://www.w3.org/ns/wsdl/soap"
+      wsoap:version="1.2"
+      wsoap:protocol="http://www.w3.org/2003/05/soap/bindings/HTTP/">
+    <operation ref="tns:CreateOrder" wsoap:action="http://example.com/orders/CreateOrder"/>
+  </binding>
+
+  <service name="OrderServiceWsdl20Include" interface="tns:OrderInterface">
+    <endpoint name="OrderSoapEndpoint" binding="tns:OrderSoapBinding" address="http://localhost:8080/orders"/>
+  </service>
+</description>

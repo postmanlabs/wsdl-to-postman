@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TEST 4: xsd:redefine.
+  References:
+    xsd:import -> schemas/order.xsd, which xsd:redefines base/address.xsd
+  If redefine works, shippingAddress has street, city AND country.
+  If it only reads the base file, you get street + city.
+-->
+<wsdl:definitions
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:ord="http://example.com/orders/schema"
+    xmlns:tns="http://example.com/orders/service"
+    targetNamespace="http://example.com/orders/service"
+    name="OrderServiceRedefine">
+
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://example.com/orders/service">
+      <xsd:import namespace="http://example.com/orders/schema" schemaLocation="schemas/order.xsd"/>
+    </xsd:schema>
+  </wsdl:types>
+
+  <wsdl:message name="CreateOrderRequest"><wsdl:part name="parameters" element="ord:CreateOrderRequest"/></wsdl:message>
+  <wsdl:message name="CreateOrderResponse"><wsdl:part name="parameters" element="ord:CreateOrderResponse"/></wsdl:message>
+
+  <wsdl:portType name="OrderPortType">
+    <wsdl:operation name="CreateOrder">
+      <wsdl:input message="tns:CreateOrderRequest"/>
+      <wsdl:output message="tns:CreateOrderResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="OrderSoapBinding" type="tns:OrderPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="CreateOrder">
+      <soap:operation soapAction="http://example.com/orders/CreateOrder"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="OrderServiceRedefine">
+    <wsdl:port name="OrderSoapPort" binding="tns:OrderSoapBinding">
+      <soap:address location="http://localhost:8080/orders"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

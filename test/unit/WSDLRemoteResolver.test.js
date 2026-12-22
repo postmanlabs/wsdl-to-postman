@@ -36,8 +36,9 @@ describe('WSDLRemoteResolver resolveRemoteRefs', function () {
   });
 
   it('Should return the resolved references', function (done) {
+    // remoteStockquote.wsdl binds tns to another namespace than the root, so its references are renamed to tns1.
     let data = fs.readFileSync(remoteRefs11 + '/remoteStockquoteservice.wsdl', 'utf8'),
-      expectedOutput = fs.readFileSync(remoteRefs11 + '/output.wsdl', 'utf8');
+      expectedOutput = fs.readFileSync(remoteRefs11 + '/outputWithImportedPrefix.wsdl', 'utf8');
     resolveRemoteRefs({ data }, new XMLParser(), optionFromOptions, (resolvedFile) => {
       expect(resolvedFile.err).to.be.undefined;
       expect(removeLineBreakTabsSpaces(resolvedFile.mergedFile)).to.equal(removeLineBreakTabsSpaces(expectedOutput));

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Imported by interfaces/order-interface.wsdl and schemas/order.xsd via xsd:import.
+  References:
+    xsd:import -> common/common.xsd  (namespace cmn)
+-->
+<xsd:schema
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:cust="http://example.com/customers/schema"
+    xmlns:cmn="http://example.com/common/schema"
+    targetNamespace="http://example.com/customers/schema"
+    elementFormDefault="qualified">
+
+  <xsd:import namespace="http://example.com/common/schema" schemaLocation="common/common.xsd"/>
+
+  <xsd:complexType name="Customer">
+    <xsd:sequence>
+      <xsd:element name="customerId" type="xsd:string"/>
+      <xsd:element name="name" type="xsd:string"/>
+      <xsd:element name="email" type="xsd:string"/>
+      <xsd:element name="billingAddress" type="cmn:Address"/>
+    </xsd:sequence>
+  </xsd:complexType>
+
+  <xsd:element name="GetCustomerRequest">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="customerId" type="xsd:string"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+
+  <xsd:element name="GetCustomerResponse">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="customer" type="cust:Customer"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+</xsd:schema>

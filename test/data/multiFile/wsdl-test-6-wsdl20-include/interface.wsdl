@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Included by root.wsdl via include. Same targetNamespace. Holds types + interface. No references. -->
+<description
+    xmlns="http://www.w3.org/ns/wsdl"
+    xmlns:wsoap="http://www.w3.org/ns/wsdl/soap"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:tns="http://example.com/orders/wsdl20"
+    targetNamespace="http://example.com/orders/wsdl20">
+
+  <types>
+    <xs:schema targetNamespace="http://example.com/orders/wsdl20" xmlns:tns="http://example.com/orders/wsdl20" elementFormDefault="qualified">
+      <xs:complexType name="Address">
+        <xs:sequence>
+          <xs:element name="street" type="xs:string"/>
+          <xs:element name="city" type="xs:string"/>
+          <xs:element name="country" type="xs:string"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:element name="CreateOrderRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="customerId" type="xs:string"/>
+            <xs:element name="shippingAddress" type="tns:Address"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="CreateOrderResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="orderId" type="xs:string"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </types>
+
+  <interface name="OrderInterface">
+    <operation name="CreateOrder" pattern="http://www.w3.org/ns/wsdl/in-out">
+      <input messageLabel="In" element="tns:CreateOrderRequest"/>
+      <output messageLabel="Out" element="tns:CreateOrderResponse"/>
+    </operation>
+  </interface>
+</description>

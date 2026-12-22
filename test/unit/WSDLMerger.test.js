@@ -25,7 +25,8 @@ describe('WSDLMerger merge', function() {
 
   it('Should create collection from folder having one root file for browser 1.1', function() {
     const folderPath = path.join(__dirname, SEPARATED_FILES_W3_Example),
-      outputDir = path.join(__dirname, SEPARATED_FILES_W3_Example + '/output.wsdl'),
+      // stockquote.wsdl binds tns to another namespace than the root, so its references are renamed to tns1.
+      outputDir = path.join(__dirname, SEPARATED_FILES_W3_Example + '/outputWithImportedPrefix.wsdl'),
       folderPathService = path.join(__dirname, SEPARATED_FILES_W3_Example + '/stockquoteservice.wsdl'),
       folderPathSchema = path.join(__dirname, SEPARATED_FILES_W3_Example + '/stockquote.xsd'),
       folderPathDefinitions = path.join(__dirname, SEPARATED_FILES_W3_Example + '/stockquote.wsdl'),
