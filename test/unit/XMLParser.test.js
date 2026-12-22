@@ -2,6 +2,9 @@ const expect = require('chai').expect,
   {
     XMLParser
   } = require('../../lib/XMLParser'),
+  {
+    SchemaPack
+  } = require('../../lib/SchemaPack'),
   getOptions = require('./../../lib/utils/options').getOptions,
   UNCLEAN_INPUT_XML = `This XML file does not appear to have any style information associated with it.
   The document tree is shown below. this text should be ignored while parsing
@@ -239,5 +242,28 @@ describe('XMLParser safeParseToObject', function () {
     const invalidXML = '€¯!¢s1≤TO¿˛•LH¥Ò‘⁄∞E»ËòÅ¶Tìæv◊';
     let parsed = xmlParser.safeParseToObject(invalidXML);
     expect(parsed).to.equal('');
+  });
+});
+
+describe('XMLParser entities', function () {
+  const xmlParser = new XMLParser({});
+
+  it('Should not expand entities declared in a DOCTYPE', function () {
+    const parsed = xmlParser.parseToObject('<?xml version="1.0"?>' +
+      '<!DOCTYPE root [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">]>' +
+      '<root><value>&b;</value></root>');
+    expect(parsed.root.value).to.equal('&b;');
+  });
+
+  it('Should refuse a document that declares an external entity', function () {
+    const xml = '<?xml version="1.0"?><!DOCTYPE root [<!ENTITY secret SYSTEM "file:///etc/passwd">]>' +
+      '<root><value>&secret;</value></root>';
+    expect(() => { return xmlParser.parseToObject(xml); }).to.throw('External entities are not supported');
+    expect(new SchemaPack({ type: 'string', data: xml }, {}).validationResult.result).to.equal(false);
+  });
+
+  it('Should write escaped text back as it was read', function () {
+    const parsed = xmlParser.parseToObject('<root><value>a &amp; b &lt; c</value></root>');
+    expect(xmlParser.parseObjectToXML(parsed)).to.include('<value>a &amp; b &lt; c</value>');
   });
 });

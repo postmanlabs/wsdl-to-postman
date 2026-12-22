@@ -19,6 +19,9 @@ const expect = require('chai').expect,
   } = require('../../lib/utils/textUtils');
 
 describe('WSDLRemoteResolver resolveRemoteRefs', function () {
+  // These tests download fixtures from GitHub, which alone can take over the default 2 seconds.
+  // eslint-disable-next-line no-invalid-this
+  this.timeout(10000);
   const options = getOptions({ usage: ['CONVERSION'] }),
     resolveRemoteRefsOption = options.find((option) => { return option.id === 'resolveRemoteRefs'; }),
     sourceUrl = options.find((option) => { return option.id === 'sourceUrl'; });

@@ -14,6 +14,10 @@
 -   A folder holding one WSDL that references no other file is converted instead of failing with "doesn't contain any root file".
 -   Fields of a type from another schema get that schema's prefix, and every prefix used in a request body is declared.
 
+### Changed
+
+-   Upgraded fast-xml-parser from 3.21.1 to 5.12.1, which fixes its known advisories, and write XML with fast-xml-builder. Entities are still left as written, and a document that declares an external entity is rejected.
+
 ## [v3.0.0] - 2026-10-21
 
 ### Breaking Changes
