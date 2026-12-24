@@ -15,6 +15,8 @@
 -   A folder holding one WSDL that references no other file is converted instead of failing with "doesn't contain any root file".
 -   Multi-file WSDLs given with Windows paths find their imports and includes by location.
 -   Fields of a type from another schema get that schema's prefix, and every prefix used in a request body is declared.
+-   An element, attribute or message part that cannot be resolved keeps its own name and namespace, and its placeholder text names the missing reference as written, e.g. `<tns:colour>The element or type could not be found tns:Colour</tns:colour>`, instead of an unqualified `<error>` element. SOAP-mode conversions report each one as an `ELEMENT_NOT_FOUND` warning.
+-   Attribute references to a global attribute declared in any schema of `wsdl:types` resolve, not only those declared in the first schema.
 
 ### Changed
 

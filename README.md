@@ -43,7 +43,9 @@ The converter can emit these codes:
 | `BINDING_WITHOUT_PORT` | A binding is not referenced by any port, so its endpoint address is unknown. |
 | `NO_SERVICE` | The definition has no service. |
 | `NO_BINDINGS` | The definition has no bindings. |
-| `ELEMENT_NOT_FOUND` | An element or type referenced inside a schema is not defined. |
+| `ELEMENT_NOT_FOUND` | An element or attribute inside a message could not be resolved from the schema (its type, or the element or attribute it references, is not defined), so the generated XML holds a placeholder for it. The entry names the `operation`, `binding`, `part` (`input`, `output`, `fault` or `header`) and the local `element` or `attribute` name. A part element that is itself missing is reported as `PART_ELEMENT_NOT_FOUND` instead. |
+
+A placeholder keeps the name and namespace of the element or attribute it stands for, and its text is `The element or type could not be found <QName>`, naming the missing reference as written in the definition: `<tns:colour>The element or type could not be found tns:Colour</tns:colour>` for a child whose type is missing, `<tns:NotDeclared xmlns:tns="urn:ex">The element or type could not be found tns:NotDeclared</tns:NotDeclared>` for a message part whose element is missing.
 
 `syncV3Collection(latest, existing, options)` merges a freshly generated collection into one the user already has, and returns `{ collection }` for the caller to diff. Both collection arguments are `{ collection }` definitions and neither is changed. It follows the spec-to-collection sync of the other specification types.
 
