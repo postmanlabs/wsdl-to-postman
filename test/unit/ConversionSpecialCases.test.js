@@ -32,8 +32,7 @@ describe('SchemaPack convert special cases WSDL 1.1', function() {
       expect(result.output[0].data).to.be.an('object');
       expect(result.output[0].data.item).to.be.an('array');
       expect(result.output[0].data.item.length).to.equal(8);
-      expect(result.output[0].data.info.description.content.includes(DOC_HAS_NO_SERVICE_MESSAGE))
-        .to.equal(true);
+      expect(result.output[0].data.info.description.content).to.not.include(DOC_HAS_NO_SERVICE_MESSAGE);
     });
   });
 
@@ -53,8 +52,7 @@ describe('SchemaPack convert special cases WSDL 1.1', function() {
       expect(result.output[0].data).to.be.an('object');
       expect(result.output[0].data.item).to.be.an('array');
       expect(result.output[0].data.item.length).to.equal(0);
-      expect(result.output[0].data.info.description.content.includes(DOC_HAS_NO_BINDINGS_MESSAGE))
-        .to.equal(true);
+      expect(result.output[0].data.info.description.content).to.not.include(DOC_HAS_NO_BINDINGS_MESSAGE);
     });
   });
 
@@ -74,8 +72,7 @@ describe('SchemaPack convert special cases WSDL 1.1', function() {
       expect(result.output[0].data).to.be.an('object');
       expect(result.output[0].data.item).to.be.an('array');
       expect(result.output[0].data.item.length).to.equal(0);
-      expect(result.output[0].data.info.description.content.includes(DOC_HAS_NO_BINDINGS_OPERATIONS_MESSAGE))
-        .to.equal(true);
+      expect(result.output[0].data.info.description.content).to.not.include(DOC_HAS_NO_BINDINGS_OPERATIONS_MESSAGE);
     });
   });
 
@@ -95,8 +92,7 @@ describe('SchemaPack convert special cases WSDL 1.1', function() {
       expect(result.output[0].data).to.be.an('object');
       expect(result.output[0].data.item).to.be.an('array');
       expect(result.output[0].data.item.length).to.equal(4);
-      expect(result.output[0].data.info.description.content.includes(DOC_HAS_NO_SERVICE_PORT_MESSAGE_2))
-        .to.equal(true);
+      expect(result.output[0].data.info.description.content).to.not.include(DOC_HAS_NO_SERVICE_PORT_MESSAGE_2);
     });
   });
 
@@ -184,8 +180,7 @@ describe('SchemaPack convert special cases WSDL 2.0', function() {
       expect(result.output[0].data).to.be.an('object');
       expect(result.output[0].data.item).to.be.an('array');
       expect(result.output[0].data.item.length).to.equal(3);
-      expect(result.output[0].data.info.description.content.includes(DOC_HAS_NO_SERVICE_MESSAGE))
-        .to.equal(true);
+      expect(result.output[0].data.info.description.content).to.not.include(DOC_HAS_NO_SERVICE_MESSAGE);
     });
   });
 
@@ -205,8 +200,7 @@ describe('SchemaPack convert special cases WSDL 2.0', function() {
       expect(result.output[0].data).to.be.an('object');
       expect(result.output[0].data.item).to.be.an('array');
       expect(result.output[0].data.item.length).to.equal(0);
-      expect(result.output[0].data.info.description.content.includes(DOC_HAS_NO_BINDINGS_MESSAGE))
-        .to.equal(true);
+      expect(result.output[0].data.info.description.content).to.not.include(DOC_HAS_NO_BINDINGS_MESSAGE);
     });
   });
 
@@ -226,8 +220,7 @@ describe('SchemaPack convert special cases WSDL 2.0', function() {
       expect(result.output[0].data).to.be.an('object');
       expect(result.output[0].data.item).to.be.an('array');
       expect(result.output[0].data.item.length).to.equal(0);
-      expect(result.output[0].data.info.description.content.includes(DOC_HAS_NO_BINDINGS_OPERATIONS_MESSAGE))
-        .to.equal(true);
+      expect(result.output[0].data.info.description.content).to.not.include(DOC_HAS_NO_BINDINGS_OPERATIONS_MESSAGE);
     });
   });
 
@@ -247,8 +240,7 @@ describe('SchemaPack convert special cases WSDL 2.0', function() {
       expect(result.output[0].data).to.be.an('object');
       expect(result.output[0].data.item).to.be.an('array');
       expect(result.output[0].data.item.length).to.equal(3);
-      expect(result.output[0].data.info.description.content.includes(DOC_HAS_NO_SERVICE_PORT_MESSAGE_2))
-        .to.equal(true);
+      expect(result.output[0].data.info.description.content).to.not.include(DOC_HAS_NO_SERVICE_PORT_MESSAGE_2);
     });
   });
 

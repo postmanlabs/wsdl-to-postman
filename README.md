@@ -25,6 +25,26 @@ convert({ type: 'string', data: wsdl }, { requestType: 'SOAP' }, (err, result) =
 - Each output becomes a `soap-example` with status 200, and each fault becomes one with status 500 and a `soap:Fault` envelope.
 - Sample values are the same on every run, so regenerating from an unchanged definition gives the same collection.
 
+### Conversion warnings
+
+A successful SOAP-mode conversion also returns `result.warnings`, the problems the converter tolerated while generating the collection. It is always an array, and `[]` for a clean definition. Each entry is `{ code, message, ...component names }`: a stable code, a readable message, and the names of the WSDL components involved. Identical entries are reported once. Warnings are never written into a collection, folder or request description, which holds only the definition's own documentation. The v2.1 (`requestType: 'HTTP'`) result has no `warnings` field.
+
+The converter can emit these codes:
+
+| Code | Meaning |
+| --- | --- |
+| `PORTTYPE_NOT_FOUND` | A binding references a portType that is not defined. |
+| `PORTTYPE_OPERATION_NOT_FOUND` | A binding operation has no operation of the same name in its portType. |
+| `MESSAGE_NOT_FOUND` | An operation input, output, fault or header references a message that is not defined. |
+| `PART_ELEMENT_NOT_FOUND` | A message part references a schema element that is not defined. |
+| `PART_TYPE_NOT_FOUND` | A message part references a schema type that is not defined. |
+| `SCHEMA_CONVERSION_FAILED` | An XML schema of the definition could not be converted. |
+| `PORT_BINDING_NOT_FOUND` | A port references a binding that is not defined. |
+| `BINDING_WITHOUT_PORT` | A binding is not referenced by any port, so its endpoint address is unknown. |
+| `NO_SERVICE` | The definition has no service. |
+| `NO_BINDINGS` | The definition has no bindings. |
+| `ELEMENT_NOT_FOUND` | An element or type referenced inside a schema is not defined. |
+
 `syncV3Collection(latest, existing, options)` merges a freshly generated collection into one the user already has, and returns `{ collection }` for the caller to diff. Both collection arguments are `{ collection }` definitions and neither is changed. It follows the spec-to-collection sync of the other specification types.
 
 - Ids are kept on every matched node, and new nodes have no id.

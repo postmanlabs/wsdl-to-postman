@@ -6,6 +6,7 @@
 
 -   `requestType: 'SOAP'` option that generates a v3 collection of `soap-request` items, with SwA and MTOM attachments, WS-Security auth and fault examples.
 -   `syncV3Collection(latest, existing, { syncExamples, deleteOrphanedRequests })` to merge a regenerated v3 collection into an existing one.
+-   `result.warnings` on SOAP-mode conversions: structured, de-duplicated `{ code, message, ... }` entries, `[]` for a clean definition.
 
 ### Fixed
 
@@ -17,6 +18,7 @@
 
 ### Changed
 
+-   The collection description holds only the WSDL's own documentation. Conversion diagnostics are no longer appended to it, in either output mode.
 -   Upgraded fast-xml-parser from 3.21.1 to 5.12.1, which fixes its known advisories, and write XML with fast-xml-builder. Entities are still left as written, and a document that declares an external entity is rejected.
 
 ## [v3.0.0] - 2026-10-21
