@@ -19,6 +19,7 @@
 -   Attribute references to a global attribute declared in any schema of `wsdl:types` resolve, not only those declared in the first schema.
 -   A schema component that cannot be converted, or a reference that cannot be resolved, no longer loses every element and type of `wsdl:types`. Only that component is left out, only the elements that use it get a placeholder, and SOAP-mode conversions report it as an `XSD_*` warning instead of writing to the console.
 -   A sequence or choice with `maxOccurs` above 1 no longer replaces every body with an error placeholder, and a repeated element of a built-in or anonymous type is no longer dropped. Any element, sequence, choice or group ref with `maxOccurs` above 1 is written max(2, `minOccurs`) times, copies of a choice cycling through its branches, and no element more than 64 times.
+-   An `xsd:any` wildcard inside a choice no longer replaces the body of the element that uses it with a placeholder and an `XSD_COMPONENT_SKIPPED` warning. Nothing is written for the wildcard, or for a branch that holds only wildcards: the choice shows one of its other branches, repeated copies cycle through those branches only, and a choice with no other branch adds nothing.
 
 ### Changed
 
