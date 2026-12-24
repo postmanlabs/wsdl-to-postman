@@ -1,0 +1,190 @@
+const fs = require('fs'),
+  path = require('path'),
+  { XMLValidator } = require('fast-xml-parser'),
+  {
+    SchemaPack
+  } = require('../../../lib/SchemaPack'),
+  DATA_DIR = path.join(__dirname, '../../data/generationFixes'),
+  CORPUS_DIR = path.join(DATA_DIR, 'corpus'),
+  REPROS_DIR = path.join(DATA_DIR, 'repros'),
+  // The Postman app converts with these options, so the fixes are tested with them.
+  APP_OPTIONS = { requestType: 'SOAP', resolveRemoteRefs: false, folderStrategy: 'Port/Endpoint' },
+  SERVICE_PATTERN = /<(?:[A-Za-z_][\w.-]*:)?service[\s/>]/;
+
+/**
+ * Reads every WSDL/XSD file under a folder as folder input, keeping the root file and dropping the other files
+ * that define a service, as the Postman app does
+ * @param {string} folder absolute folder path
+ * @param {string} rootFileName the root WSDL file name
+ * @returns {Array} folder input data
+ */
+function readFolder(folder, rootFileName) {
+  const files = [],
+    walk = (dir) => {
+      fs.readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
+        const filePath = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walk(filePath);
+        }
+        else if ((/\.(wsdl|xsd)$/i).test(entry.name)) {
+          files.push({ fileName: '/' + path.relative(folder, filePath).split(path.sep).join('/'),
+            content: fs.readFileSync(filePath, 'utf8') });
+        }
+      });
+    };
+  walk(folder);
+  return files.filter((file) => {
+    return path.basename(file.fileName) === rootFileName ||
+      !SERVICE_PATTERN.test(file.content.replace(/<!--[\s\S]*?-->/g, ''));
+  });
+}
+
+/**
+ * Converts folder input like the Postman app: mergeAndValidate, then convert
+ * @param {Array} data folder input [{fileName, content}]
+ * @param {object} options conversion options, merged over the app options
+ * @returns {Promise<object>} { status, result } where status is the validation result and result the conversion
+ *  result (undefined when validation fails)
+ */
+function convertFolder(data, options = {}) {
+  return new Promise((resolve, reject) => {
+    const schemaPack = new SchemaPack({ type: 'folder', data, origin: 'desktop' }, { ...APP_OPTIONS, ...options });
+    schemaPack.mergeAndValidate((mergeError, status) => {
+      if (mergeError) {
+        return reject(mergeError);
+      }
+      if (!status.result) {
+        return resolve({ status });
+      }
+      schemaPack.convert((convertError, result) => {
+        if (convertError) {
+          return reject(convertError);
+        }
+        resolve({ status, result });
+      });
+    });
+  });
+}
+
+/**
+ * Converts one WSDL document as a single-file folder input
+ * @param {string} content the WSDL text
+ * @param {object} options conversion options, merged over the app options
+ * @returns {Promise<object>} see convertFolder
+ */
+function convertWsdl(content, options = {}) {
+  return convertFolder([{ fileName: '/service.wsdl', content }], options);
+}
+
+/**
+ * Converts a file of the fixture corpus (test/data/generationFixes/corpus)
+ * @param {string} relativePath path inside the corpus, a .wsdl file or a folder
+ * @param {object} options conversion options; rootFileName selects the root of a folder
+ * @returns {Promise<object>} see convertFolder
+ */
+function convertCorpus(relativePath, options = {}) {
+  const fullPath = path.join(CORPUS_DIR, relativePath),
+    { rootFileName, ...conversionOptions } = options;
+  if (fs.statSync(fullPath).isDirectory()) {
+    return convertFolder(readFolder(fullPath, rootFileName || 'root.wsdl'), conversionOptions);
+  }
+  return convertWsdl(fs.readFileSync(fullPath, 'utf8'), conversionOptions);
+}
+
+/**
+ * Reads a minimal reproduction from test/data/generationFixes/repros
+ * @param {string} fileName the repro file name, e.g. 'i4.wsdl'
+ * @returns {string} the WSDL text
+ */
+function readRepro(fileName) {
+  return fs.readFileSync(path.join(REPROS_DIR, fileName), 'utf8');
+}
+
+/**
+ * Returns the collection of a conversion result, v3 (SOAP mode) or v2.1 (HTTP mode)
+ * @param {object} result the conversion result
+ * @returns {object} the collection definition
+ */
+function getCollection(result) {
+  const output = result.output.find((entry) => { return entry.type === 'collection'; }).data;
+  return output.collection || output;
+}
+
+/**
+ * Returns every request of a collection, whatever its folder, for v3 (items) and v2.1 (item)
+ * @param {object} group the collection or a folder
+ * @returns {Array} the requests
+ */
+function getRequests(group) {
+  const children = group.items || group.item || [];
+  return children.reduce((requests, child) => {
+    const isFolder = child.$kind === 'collection' || (Array.isArray(child.item) && !child.request);
+    return requests.concat(isFolder ? getRequests(child) : [child]);
+  }, []);
+}
+
+/**
+ * Returns the request body text of a v3 or v2.1 request
+ * @param {object} request the request item
+ * @returns {string} the body, or undefined
+ */
+function getRequestBody(request) {
+  if (request.$kind) {
+    return request.body ? request.body.content : undefined;
+  }
+  return request.request && request.request.body ? request.request.body.raw : undefined;
+}
+
+/**
+ * Returns the response examples of a v3 or v2.1 request as [{ name, body, statusCode }]
+ * @param {object} request the request item
+ * @returns {Array} the examples
+ */
+function getExamples(request) {
+  if (request.$kind) {
+    return (request.examples || []).map((example) => {
+      return { name: example.name, statusCode: example.response.statusCode,
+        body: example.response.body ? example.response.body.content : undefined, raw: example };
+    });
+  }
+  return (request.response || []).map((example) => {
+    return { name: example.name, statusCode: example.code, body: example.body, raw: example };
+  });
+}
+
+/**
+ * Returns every request and example body of a collection
+ * @param {object} collection the collection
+ * @returns {Array} the bodies, undefined entries removed
+ */
+function getAllBodies(collection) {
+  return getRequests(collection).reduce((bodies, request) => {
+    return bodies.concat([getRequestBody(request)], getExamples(request).map((example) => { return example.body; }));
+  }, []).filter((body) => { return body !== undefined; });
+}
+
+/**
+ * Tells whether a text is a well-formed XML document
+ * @param {string} xml the text
+ * @returns {boolean} true when well-formed
+ */
+function isWellFormed(xml) {
+  return XMLValidator.validate(xml) === true;
+}
+
+module.exports = {
+  APP_OPTIONS,
+  CORPUS_DIR,
+  REPROS_DIR,
+  convertFolder,
+  convertWsdl,
+  convertCorpus,
+  readFolder,
+  readRepro,
+  getCollection,
+  getRequests,
+  getRequestBody,
+  getExamples,
+  getAllBodies,
+  isWellFormed
+};

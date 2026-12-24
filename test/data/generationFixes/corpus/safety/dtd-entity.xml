@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<!DOCTYPE d [<!ENTITY company "Acme &amp; Co">]>
+<d xmlns="urn:x">Orders for &company;</d>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original fixture written for the SOAP parser spike. Exercises namespace edge cases. -->
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:s="http://www.w3.org/2001/XMLSchema"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:tns="urn:acme:orders"
+             targetNamespace="urn:acme:orders">
+  <documentation xml:lang="en">Orders for Acme <![CDATA[<raw> & unescaped]]></documentation>
+  <types>
+    <!-- Default namespace switches to XSD, so unprefixed QNames in type= resolve to XSD. -->
+    <schema xmlns="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:acme:orders" elementFormDefault="qualified">
+      <element name="Order" type="tns:OrderType"/>
+      <element name="Note" type="string"/>
+      <complexType name="OrderType">
+        <sequence>
+          <element name="id" type="s:int"/>
+          <!-- tns is redeclared locally: it must resolve to urn:acme:shared here only. -->
+          <element name="customer" xmlns:tns="urn:acme:shared" type="tns:Customer"/>
+          <element name="total" type="tns:Money"/>
+        </sequence>
+        <attribute name="currency" type="string" use="optional"/>
+      </complexType>
+      <simpleType name="Money">
+        <restriction base="decimal"/>
+      </simpleType>
+    </schema>
+    <!-- Same prefix "x" bound to different URIs in sibling schemas. -->
+    <x:schema xmlns:x="http://www.w3.org/2001/XMLSchema" xmlns:sh="urn:acme:shared" targetNamespace="urn:acme:shared">
+      <x:complexType name="Customer">
+        <x:sequence>
+          <x:element name="name" type="x:string"/>
+        </x:sequence>
+      </x:complexType>
+    </x:schema>
+    <x:schema xmlns:x="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:acme:empty" xmlns="">
+      <x:element name="Unqualified" type="x:string"/>
+    </x:schema>
+  </types>
+  <message name="PlaceOrderIn"><part name="parameters" element="tns:Order"/></message>
+  <message name="PlaceOrderOut"><part name="parameters" element="tns:Note"/></message>
+  <portType name="Orders">
+    <operation name="PlaceOrder">
+      <input message="tns:PlaceOrderIn"/>
+      <output message="tns:PlaceOrderOut"/>
+    </operation>
+  </portType>
+  <binding name="OrdersSoap" type="tns:Orders">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="PlaceOrder">
+      <soap:operation soapAction="urn:acme:orders/PlaceOrder"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+  <service name="OrderService">
+    <port name="OrdersSoap" binding="tns:OrdersSoap">
+      <soap:address location="https://example.test/orders"/>
+    </port>
+  </service>
+</definitions>

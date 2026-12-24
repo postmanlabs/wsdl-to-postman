@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original fixture for envelope generation: one portType, every binding style, SOAP 1.1 and 1.2, WS-Addressing variants. -->
+<wsdl:definitions name="EnvelopeStyles"
+                  targetNamespace="urn:acme:orders"
+                  xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+                  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+                  xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/"
+                  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+                  xmlns:xmime="http://www.w3.org/2005/05/xmlmime"
+                  xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl"
+                  xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata"
+                  xmlns:wsa04="http://schemas.xmlsoap.org/ws/2004/08/addressing"
+                  xmlns:wsp="http://www.w3.org/ns/ws-policy"
+                  xmlns:tns="urn:acme:orders"
+                  xmlns:enc="urn:acme:enc">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:acme:orders" elementFormDefault="qualified">
+      <xsd:simpleType name="Priority">
+        <xsd:restriction base="xsd:string">
+          <xsd:enumeration value="low"/>
+          <xsd:enumeration value="high"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+      <xsd:complexType name="Item">
+        <xsd:sequence>
+          <xsd:element name="sku" type="xsd:string"/>
+          <xsd:element name="quantity" type="xsd:int"/>
+        </xsd:sequence>
+        <xsd:attribute name="currency" type="xsd:string" use="required"/>
+        <xsd:attribute name="gift" type="xsd:boolean"/>
+      </xsd:complexType>
+      <xsd:complexType name="Shape" abstract="true">
+        <xsd:sequence><xsd:element name="label" type="xsd:string"/></xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="Circle">
+        <xsd:complexContent>
+          <xsd:extension base="tns:Shape">
+            <xsd:sequence><xsd:element name="radius" type="xsd:int"/></xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="Square">
+        <xsd:complexContent>
+          <xsd:extension base="tns:Shape">
+            <xsd:sequence><xsd:element name="side" type="xsd:int"/></xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="Node">
+        <xsd:sequence>
+          <xsd:element name="id" type="xsd:string"/>
+          <xsd:element name="parent" type="tns:Node" minOccurs="0"/>
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="Address">
+        <xsd:sequence>
+          <xsd:element name="street" type="xsd:string"/>
+          <xsd:element name="city" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="Options">
+        <xsd:sequence><xsd:element name="verbose" type="xsd:boolean" minOccurs="0"/></xsd:sequence>
+      </xsd:complexType>
+      <xsd:element name="PlaceOrder">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="customerId" type="xsd:string"/>
+            <xsd:element name="note" type="xsd:string" minOccurs="0"/>
+            <xsd:element name="priority" type="tns:Priority"/>
+            <xsd:element name="item" type="tns:Item" maxOccurs="unbounded"/>
+            <xsd:element name="payment">
+              <xsd:complexType>
+                <xsd:choice>
+                  <xsd:element name="card" type="xsd:string"/>
+                  <xsd:element name="iban" type="xsd:string"/>
+                </xsd:choice>
+              </xsd:complexType>
+            </xsd:element>
+            <xsd:element name="shape" type="tns:Shape"/>
+            <xsd:element name="document" type="xsd:base64Binary" xmime:expectedContentTypes="application/pdf"/>
+            <xsd:element name="version" type="xsd:string" fixed="2"/>
+            <xsd:element name="deliveryDate" type="xsd:date" nillable="true"/>
+            <xsd:element name="parent" type="tns:Node" minOccurs="0"/>
+            <xsd:element name="local" type="xsd:string" form="unqualified"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="PlaceOrderResponse" type="xsd:string"/>
+      <xsd:element name="AuthHeader">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="username" type="xsd:string"/>
+            <xsd:element name="token" type="xsd:string" minOccurs="0"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="OrderId" type="xsd:string"/>
+      <xsd:element name="Options" type="tns:Options"/>
+    </xsd:schema>
+    <xsd:schema targetNamespace="urn:acme:enc">
+      <xsd:import namespace="http://schemas.xmlsoap.org/soap/encoding/"/>
+      <xsd:complexType name="ArrayOfString">
+        <xsd:complexContent>
+          <xsd:restriction base="soapenc:Array" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/">
+            <xsd:attribute ref="soapenc:arrayType" wsdl:arrayType="xsd:string[]"/>
+          </xsd:restriction>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="Address">
+        <xsd:sequence>
+          <xsd:element name="street" type="xsd:string"/>
+          <xsd:element name="zip" type="xsd:int"/>
+        </xsd:sequence>
+      </xsd:complexType>
+    </xsd:schema>
+  </wsdl:types>
+
+  <wsdl:message name="PlaceOrderRequest">
+    <wsdl:part name="parameters" element="tns:PlaceOrder"/>
+    <wsdl:part name="auth" element="tns:AuthHeader"/>
+  </wsdl:message>
+  <wsdl:message name="PlaceOrderResponse">
+    <wsdl:part name="parameters" element="tns:PlaceOrderResponse"/>
+  </wsdl:message>
+  <wsdl:message name="LookupRequest">
+    <wsdl:part name="id" element="tns:OrderId"/>
+    <wsdl:part name="options" element="tns:Options"/>
+  </wsdl:message>
+  <wsdl:message name="LookupResponse">
+    <wsdl:part name="id" element="tns:OrderId"/>
+  </wsdl:message>
+  <wsdl:message name="QuoteRequest">
+    <wsdl:part name="customer" type="tns:Address"/>
+    <wsdl:part name="count" type="xsd:int"/>
+  </wsdl:message>
+  <wsdl:message name="QuoteResponse">
+    <wsdl:part name="total" type="xsd:int"/>
+  </wsdl:message>
+  <wsdl:message name="LegacyQuoteRequest">
+    <wsdl:part name="names" type="enc:ArrayOfString"/>
+    <wsdl:part name="address" type="enc:Address"/>
+    <wsdl:part name="flag" type="xsd:boolean"/>
+    <wsdl:part name="trace" type="xsd:string"/>
+  </wsdl:message>
+  <wsdl:message name="LegacyQuoteResponse">
+    <wsdl:part name="total" type="xsd:int"/>
+  </wsdl:message>
+  <wsdl:message name="NotifyRequest">
+    <wsdl:part name="id" element="tns:OrderId"/>
+  </wsdl:message>
+
+  <wsdl:portType name="OrderPortType">
+    <wsdl:operation name="PlaceOrder">
+      <wsdl:input message="tns:PlaceOrderRequest" wsaw:Action="urn:acme:orders:PlaceOrder:input"/>
+      <wsdl:output message="tns:PlaceOrderResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="Lookup">
+      <wsdl:input message="tns:LookupRequest"/>
+      <wsdl:output message="tns:LookupResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="Quote">
+      <wsdl:input message="tns:QuoteRequest"/>
+      <wsdl:output message="tns:QuoteResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="LegacyQuote">
+      <wsdl:input message="tns:LegacyQuoteRequest"/>
+      <wsdl:output message="tns:LegacyQuoteResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="Notify">
+      <wsdl:input message="tns:NotifyRequest"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="Soap11Binding" type="tns:OrderPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="PlaceOrder">
+      <soap:operation soapAction="urn:acme:PlaceOrder" style="document"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+        <soap:header message="tns:PlaceOrderRequest" part="auth" use="literal"/>
+      </wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="Lookup">
+      <soap:operation soapAction="urn:acme:Lookup" style="document"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="Quote">
+      <soap:operation soapAction="urn:acme:Quote" style="rpc"/>
+      <wsdl:input>
+        <soap:body use="literal" namespace="urn:acme:rpc"/>
+      </wsdl:input>
+      <wsdl:output><soap:body use="literal" namespace="urn:acme:rpc"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="LegacyQuote">
+      <soap:operation soapAction="urn:acme:LegacyQuote" style="rpc"/>
+      <wsdl:input>
+        <soap:body use="encoded" namespace="urn:acme:rpc" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+        <soap:header message="tns:LegacyQuoteRequest" part="trace" use="encoded" namespace="urn:acme:rpc" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+      </wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="Notify">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="Soap12Binding" type="tns:OrderPortType">
+    <soap12:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="PlaceOrder">
+      <soap12:operation soapAction="urn:acme:PlaceOrder" style="document"/>
+      <wsdl:input>
+        <soap12:body use="literal"/>
+        <soap12:header message="tns:PlaceOrderRequest" part="auth" use="literal"/>
+      </wsdl:input>
+      <wsdl:output><soap12:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="Lookup">
+      <soap12:operation soapAction="urn:acme:Lookup" style="document"/>
+      <wsdl:input>
+        <soap12:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output><soap12:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="Quote">
+      <soap12:operation soapAction="urn:acme:Quote" style="rpc"/>
+      <wsdl:input>
+        <soap12:body use="literal" namespace="urn:acme:rpc"/>
+      </wsdl:input>
+      <wsdl:output><soap12:body use="literal" namespace="urn:acme:rpc"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="LegacyQuote">
+      <soap12:operation soapAction="urn:acme:LegacyQuote" style="rpc"/>
+      <wsdl:input>
+        <soap12:body use="encoded" namespace="urn:acme:rpc" encodingStyle="http://www.w3.org/2003/05/soap-encoding"/>
+        <soap12:header message="tns:LegacyQuoteRequest" part="trace" use="encoded" namespace="urn:acme:rpc" encodingStyle="http://www.w3.org/2003/05/soap-encoding"/>
+      </wsdl:input>
+      <wsdl:output><soap12:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="Notify">
+      <soap12:operation soapAction="" style="document"/>
+      <wsdl:input>
+        <soap12:body use="literal"/>
+      </wsdl:input>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="OrderService">
+    <wsdl:port name="Soap11Plain" binding="tns:Soap11Binding">
+      <soap:address location="https://example.test/orders11"/>
+    </wsdl:port>
+    <wsdl:port name="Soap12Plain" binding="tns:Soap12Binding">
+      <soap12:address location="https://example.test/orders12"/>
+    </wsdl:port>
+    <wsdl:port name="Soap11Addressed" binding="tns:Soap11Binding">
+      <soap:address location="https://example.test/addressed11"/>
+      <wsaw:UsingAddressing wsdl:required="true"/>
+    </wsdl:port>
+    <wsdl:port name="Soap12Addressed" binding="tns:Soap12Binding">
+      <wsp:Policy><wsam:Addressing><wsp:Policy/></wsam:Addressing></wsp:Policy>
+      <soap12:address location="https://example.test/addressed12"/>
+    </wsdl:port>
+    <wsdl:port name="Soap11Addressed2004" binding="tns:Soap11Binding">
+      <wsp:Policy><wsa04:UsingAddressing/></wsp:Policy>
+      <soap:address location="https://example.test/addressed2004"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

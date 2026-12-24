@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions name="Features"
+    targetNamespace="urn:acme:features-svc"
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:xmime="http://www.w3.org/2005/05/xmlmime"
+    xmlns:f="urn:acme:features"
+    xmlns:p="urn:acme:plain"
+    xmlns:tns="urn:acme:features-svc">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:acme:features" elementFormDefault="qualified">
+      <xsd:import namespace="urn:acme:plain"/>
+
+      <xsd:simpleType name="Color">
+        <xsd:restriction base="xsd:string">
+          <xsd:enumeration value="red"/>
+          <xsd:enumeration value="green"/>
+          <xsd:enumeration value="blue"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+      <xsd:simpleType name="WarmColor">
+        <xsd:restriction base="f:Color">
+          <xsd:enumeration value="red"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+      <xsd:simpleType name="Facets">
+        <xsd:restriction base="xsd:string">
+          <xsd:pattern value="[A-Z]+"/>
+          <xsd:length value="3"/>
+          <xsd:minLength value="1"/>
+          <xsd:maxLength value="5"/>
+          <xsd:whiteSpace value="collapse"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+      <xsd:simpleType name="Ranged">
+        <xsd:restriction base="xsd:decimal">
+          <xsd:minInclusive value="0"/>
+          <xsd:maxInclusive value="100"/>
+          <xsd:minExclusive value="-1"/>
+          <xsd:maxExclusive value="101"/>
+          <xsd:totalDigits value="5"/>
+          <xsd:fractionDigits value="2"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+      <xsd:simpleType name="ColorList">
+        <xsd:list itemType="f:Color"/>
+      </xsd:simpleType>
+      <xsd:simpleType name="IntOrColor">
+        <xsd:union memberTypes="xsd:int f:Color">
+          <xsd:simpleType>
+            <xsd:restriction base="xsd:boolean"/>
+          </xsd:simpleType>
+        </xsd:union>
+      </xsd:simpleType>
+
+      <xsd:attribute name="globalAttr" type="xsd:string"/>
+      <xsd:attributeGroup name="Audit">
+        <xsd:attribute name="createdBy" type="xsd:string" use="required"/>
+        <xsd:attribute name="note" type="xsd:string"/>
+      </xsd:attributeGroup>
+      <xsd:group name="Address">
+        <xsd:sequence>
+          <xsd:element name="street" type="xsd:string"/>
+          <xsd:element name="city" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:group>
+
+      <xsd:complexType name="Models">
+        <xsd:sequence>
+          <xsd:element name="first" type="xsd:string"/>
+          <xsd:choice minOccurs="0">
+            <xsd:element name="left" type="xsd:int"/>
+            <xsd:element name="right" type="xsd:int"/>
+          </xsd:choice>
+          <xsd:element name="many" type="xsd:string" minOccurs="0" maxOccurs="unbounded"/>
+          <xsd:group ref="f:Address"/>
+          <xsd:any namespace="##other" processContents="lax" minOccurs="0"/>
+        </xsd:sequence>
+        <xsd:attributeGroup ref="f:Audit"/>
+        <xsd:attribute name="local" type="xsd:int" use="required"/>
+        <xsd:attribute ref="f:globalAttr"/>
+        <xsd:anyAttribute namespace="##any" processContents="skip"/>
+      </xsd:complexType>
+      <xsd:complexType name="AllModel">
+        <xsd:all>
+          <xsd:element name="a" type="xsd:string"/>
+          <xsd:element name="b" type="xsd:string" minOccurs="0"/>
+        </xsd:all>
+      </xsd:complexType>
+      <xsd:complexType name="Mixed" mixed="true">
+        <xsd:sequence>
+          <xsd:element name="em" type="xsd:string" minOccurs="0"/>
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="WithSimpleContent">
+        <xsd:simpleContent>
+          <xsd:extension base="xsd:string">
+            <xsd:attribute name="unit" type="xsd:string" use="required"/>
+          </xsd:extension>
+        </xsd:simpleContent>
+      </xsd:complexType>
+
+      <xsd:complexType name="Shape" abstract="true">
+        <xsd:sequence>
+          <xsd:element name="id" type="xsd:string"/>
+        </xsd:sequence>
+        <xsd:attribute name="color" type="f:Color"/>
+        <xsd:attribute name="tag" type="xsd:string"/>
+      </xsd:complexType>
+      <xsd:complexType name="Circle">
+        <xsd:complexContent>
+          <xsd:extension base="f:Shape">
+            <xsd:sequence>
+              <xsd:element name="radius" type="xsd:double"/>
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="Square">
+        <xsd:complexContent>
+          <xsd:extension base="f:Shape">
+            <xsd:sequence>
+              <xsd:element name="side" type="xsd:double"/>
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="RoundedSquare">
+        <xsd:complexContent>
+          <xsd:extension base="f:Square">
+            <xsd:sequence>
+              <xsd:element name="corner" type="xsd:double"/>
+            </xsd:sequence>
+            <xsd:attribute name="shiny" type="xsd:boolean"/>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="Polygon" abstract="true">
+        <xsd:complexContent>
+          <xsd:extension base="f:Shape"/>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="PlainShape">
+        <xsd:complexContent>
+          <xsd:restriction base="f:Shape">
+            <xsd:sequence>
+              <xsd:element name="id" type="xsd:string"/>
+            </xsd:sequence>
+            <xsd:attribute name="tag" use="prohibited"/>
+          </xsd:restriction>
+        </xsd:complexContent>
+      </xsd:complexType>
+
+      <xsd:element name="shape" type="f:Shape" abstract="true"/>
+      <xsd:element name="circle" type="f:Circle" substitutionGroup="f:shape"/>
+      <xsd:element name="square" type="f:Square" substitutionGroup="f:shape"/>
+      <xsd:element name="roundedSquare" type="f:RoundedSquare" substitutionGroup="f:square"/>
+      <xsd:element name="untypedMember" substitutionGroup="f:shape"/>
+
+      <xsd:element name="models" type="f:Models"/>
+      <xsd:element name="allModel" type="f:AllModel"/>
+      <xsd:element name="mixed" type="f:Mixed"/>
+      <xsd:element name="withSimpleContent" type="f:WithSimpleContent"/>
+      <xsd:element name="holder">
+        <xsd:annotation>
+          <xsd:documentation>  Holds one of everything.  </xsd:documentation>
+        </xsd:annotation>
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element ref="f:shape"/>
+            <xsd:element name="nick" nillable="true" type="xsd:string"/>
+            <xsd:element name="mode" type="xsd:string" default="fast"/>
+            <xsd:element name="version" type="xsd:string" fixed="1.0"/>
+            <xsd:element name="legacy" type="xsd:string" form="unqualified"/>
+            <xsd:element name="anything"/>
+            <xsd:element name="payload" type="xsd:base64Binary" xmime:expectedContentTypes="image/png"/>
+            <xsd:element name="inlineEnum">
+              <xsd:simpleType>
+                <xsd:restriction base="xsd:string">
+                  <xsd:enumeration value="x"/>
+                </xsd:restriction>
+              </xsd:simpleType>
+            </xsd:element>
+            <xsd:element ref="p:note"/>
+            <xsd:element name="plainRef" type="p:Plain"/>
+            <xsd:element name="badOccurs" type="xsd:string" minOccurs="x"/>
+            <xsd:element name="typo" type="f:Colour"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+
+    <xsd:schema targetNamespace="urn:acme:plain" attributeFormDefault="qualified">
+      <xsd:complexType name="Plain">
+        <xsd:sequence>
+          <xsd:element name="inner" type="xsd:string"/>
+          <xsd:element name="qualifiedInner" type="xsd:string" form="qualified"/>
+        </xsd:sequence>
+        <xsd:attribute name="flag" type="xsd:boolean"/>
+      </xsd:complexType>
+      <xsd:element name="note" type="xsd:string"/>
+    </xsd:schema>
+  </wsdl:types>
+
+  <wsdl:message name="HolderRequest"><wsdl:part name="body" element="f:holder"/></wsdl:message>
+  <wsdl:message name="ModelsResponse"><wsdl:part name="body" element="f:models"/></wsdl:message>
+  <wsdl:message name="NoteMessage"><wsdl:part name="body" element="p:note"/></wsdl:message>
+  <wsdl:portType name="FeaturesPortType">
+    <wsdl:operation name="Hold">
+      <wsdl:input message="tns:HolderRequest"/>
+      <wsdl:output message="tns:ModelsResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="Note">
+      <wsdl:input message="tns:NoteMessage"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="FeaturesBinding" type="tns:FeaturesPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Hold">
+      <soap:operation soapAction="urn:hold"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="Note">
+      <soap:operation soapAction="urn:note"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="FeaturesService">
+    <wsdl:port name="FeaturesPort" binding="tns:FeaturesBinding">
+      <soap:address location="https://example.test/features"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

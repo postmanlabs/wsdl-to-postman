@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original WSDL 2.0 fixture: every recoverable problem the reader and linker report. -->
+<description xmlns="http://www.w3.org/ns/wsdl"
+             targetNamespace="urn:acme:broken"
+             xmlns:tns="urn:acme:broken"
+             xmlns:wsoap="http://www.w3.org/ns/wsdl/soap">
+  <interface name="a" extends="tns:b">
+    <operation name="opA" pattern="http://www.w3.org/ns/wsdl/in-only">
+      <input element="#none"/>
+    </operation>
+  </interface>
+  <interface name="b" extends="tns:a">
+    <operation name="opB" pattern="urn:not-a-mep">
+      <input element="#none"/>
+      <output element="#none"/>
+    </operation>
+  </interface>
+  <interface name="c" extends="tns:missing">
+    <operation name="opC" pattern="http://www.w3.org/ns/wsdl/in-only">
+      <input element="tns:thing"/>
+    </operation>
+  </interface>
+  <binding name="brokenBinding" interface="tns:c"
+           type="http://www.w3.org/ns/wsdl/soap" wsoap:version="2.0">
+    <operation ref="tns:noSuchOperation"/>
+  </binding>
+  <service name="brokenService" interface="tns:c">
+    <endpoint name="brokenEndpoint" binding="tns:brokenBinding" address="https://example.test/broken"/>
+  </service>
+</description>
