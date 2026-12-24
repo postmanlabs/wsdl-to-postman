@@ -164,6 +164,58 @@ function getAllBodies(collection) {
 }
 
 /**
+ * Builds a document/literal WSDL around schema content, with one operation per root element whose input and output
+ * are that element
+ * @param {string} schemaContent the children of the xsd:schema (targetNamespace urn:ex, tns prefix)
+ * @param {Array} elementNames the root element names, which also name the operations
+ * @returns {string} the WSDL text
+ */
+function buildWsdl(schemaContent, elementNames = ['Root']) {
+  const messages = elementNames.map((name) => {
+      return `<wsdl:message name="${name}Message"><wsdl:part name="p" element="tns:${name}"/></wsdl:message>`;
+    }).join('\n  '),
+    operations = elementNames.map((name) => {
+      return `<wsdl:operation name="${name}"><wsdl:input message="tns:${name}Message"/>` +
+        `<wsdl:output message="tns:${name}Message"/></wsdl:operation>`;
+    }).join('\n    '),
+    bindingOperations = elementNames.map((name) => {
+      return `<wsdl:operation name="${name}"><soap:operation soapAction="urn:ex/${name}"/>` +
+        '<wsdl:input><soap:body use="literal"/></wsdl:input><wsdl:output><soap:body use="literal"/></wsdl:output>' +
+        '</wsdl:operation>';
+    }).join('\n    ');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:ex" targetNamespace="urn:ex">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:ex" elementFormDefault="qualified">
+      ${schemaContent}
+    </xsd:schema>
+  </wsdl:types>
+  ${messages}
+  <wsdl:portType name="PT">
+    ${operations}
+  </wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    ${bindingOperations}
+  </wsdl:binding>
+  <wsdl:service name="S">
+    <wsdl:port name="P" binding="tns:B"><soap:address location="http://h/p"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>`;
+}
+
+/**
+ * Returns the content of the Body element of a SOAP 1.1 or 1.2 envelope, as written (indented)
+ * @param {string} envelope the envelope text
+ * @returns {string} the Body content without its first and last line breaks, undefined when there is no Body
+ */
+function getBodyContent(envelope) {
+  const match = (/<([\w.-]+):Body>\n([\s\S]*?)\n\s*<\/\1:Body>/).exec(envelope || '');
+  return match ? match[2] : undefined;
+}
+
+/**
  * Tells whether a text is a well-formed XML document
  * @param {string} xml the text
  * @returns {boolean} true when well-formed
@@ -186,5 +238,7 @@ module.exports = {
   getRequestBody,
   getExamples,
   getAllBodies,
+  buildWsdl,
+  getBodyContent,
   isWellFormed
 };

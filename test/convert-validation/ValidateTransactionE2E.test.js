@@ -61,10 +61,25 @@ function postCalclWrongDataType(error, result, dataFromPrev) {
     .to.equal('INVALID_BODY');
 }
 
+/**
+ * Checks that the generated request writes the repeated elements twice, so that validation covers the copies
+ * @param {*} historyRequests postman requests
+ * @returns {*} the postman requests
+ */
+function prevRepeatedElements(historyRequests) {
+  const body = historyRequests[0].request.body.raw;
+  expect(body.split('<tag>string</tag>').length - 1).to.equal(2);
+  expect(body.split('<sku>string</sku>').length - 1).to.equal(2);
+  return historyRequests;
+}
+
 let scenarios = [
   { file: 'calculator-soap11and12.wsdl', name: 'happy path', previousProcess: prevCalcHP, postAsserts: postCalcHP },
   { file: 'calculator-soap11and12.wsdl', name: 'wrong data type', previousProcess: prevCalcWrongDataType,
-    postAsserts: postCalclWrongDataType }
+    postAsserts: postCalclWrongDataType },
+  // The repro of generation fix 6 with unqualified local elements, whose bodies the validator can unwrap.
+  { file: 'repeatedElements.wsdl', name: 'happy path with repeated elements', previousProcess: prevRepeatedElements,
+    postAsserts: postCalcHP }
 ];
 
 describe('SchemaPack convert and validate different scenarios with mismatches', function () {

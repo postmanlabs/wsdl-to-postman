@@ -130,6 +130,8 @@ $ wsdl2postman --test
 | string |   the word "string" | if there is a pattern a random string that conforms to that pattern, if there is minimum or maximum a string that conforms to that length e.g. the word "string....." for minimum (11) or "str.." for maximum (5)  |
 | date | today's date | in xsd dateTime format according to: https://www.w3.org/TR/xmlschema11-2/#date |
 
+An element, sequence, choice or group ref with `maxOccurs` above 1 is written max(2, `minOccurs`) times (copies of a choice cycle through its branches), and nested repeats multiply. No element is written more than 64 times in all: a particle writes at most 64 copies, and fewer inside a repeated parent (64 divided by the number of copies of the parent, at least 1), so a huge `minOccurs` or deeply nested repeats cannot exhaust memory.
+
 - DateTime XSD format
 ```terminal
 -?([1-9][0-9]{3,}||0[0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00))?

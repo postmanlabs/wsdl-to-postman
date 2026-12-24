@@ -353,16 +353,23 @@ describe('SchemaPack convert unit test WSDL 1.1 with options', function () {
           <wd:Put_Disability_Request xmlns:wd="urn:com.workday/bsvc" wd:Add_Only="true" wd:version="v39.0">
             <wd:Disability_Reference wd:Descriptor="string">
               <wd:ID wd:type="string"/>
+              <wd:ID wd:type="string"/>
             </wd:Disability_Reference>
             <wd:Disability_Data>
               <wd:ID>string</wd:ID>
               <wd:Name>string</wd:Name>
               <wd:Applicable_Subjects_Reference wd:Descriptor="string">
                 <wd:ID wd:type="string"/>
+                <wd:ID wd:type="string"/>
+              </wd:Applicable_Subjects_Reference>
+              <wd:Applicable_Subjects_Reference wd:Descriptor="string">
+                <wd:ID wd:type="string"/>
+                <wd:ID wd:type="string"/>
               </wd:Applicable_Subjects_Reference>
               <wd:Code>string</wd:Code>
               <wd:Description>string</wd:Description>
               <wd:Location_Reference wd:Descriptor="string">
+                <wd:ID wd:type="string" wd:parent_id="string" wd:parent_type="string"/>
                 <wd:ID wd:type="string" wd:parent_id="string" wd:parent_type="string"/>
               </wd:Location_Reference>
               <wd:Inactive>true</wd:Inactive>
