@@ -38,7 +38,10 @@ The converter can emit these codes:
 | `MESSAGE_NOT_FOUND` | An operation input, output, fault or header references a message that is not defined. |
 | `PART_ELEMENT_NOT_FOUND` | A message part references a schema element that is not defined. |
 | `PART_TYPE_NOT_FOUND` | A message part references a schema type that is not defined. |
-| `SCHEMA_CONVERSION_FAILED` | An XML schema of the definition could not be converted. |
+| `XSD_COMPONENT_SKIPPED` | A top-level schema component (`component`, e.g. `complexType ArrayOfString`) could not be converted and was left out; everything else in `wsdl:types` is still converted. The entry also names the `schemaIndex` and the schema's `targetNamespace`. |
+| `XSD_SCHEMA_SKIPPED` | A whole schema (`schemaIndex`) could not be converted and was left out; the other schemas are still converted. |
+| `XSD_UNRESOLVED_REFERENCE` | A type or element reference (`type`, in `namespace`) could not be resolved; only the elements that use it are affected. |
+| `XSD_CONVERSION_FAILED` | The schemas of `wsdl:types` could not be converted, even with the failing parts left out. |
 | `PORT_BINDING_NOT_FOUND` | A port references a binding that is not defined. |
 | `BINDING_WITHOUT_PORT` | A binding is not referenced by any port, so its endpoint address is unknown. |
 | `NO_SERVICE` | The definition has no service. |

@@ -20629,8 +20629,16 @@
     }
   
     resolveForwardReferences() {
+      // [local patch] One unresolvable reference stays a FORWARD_REFERENCE $ref and is recorded, instead of
+      // aborting the conversion of every schema. See assets/PATCHES.md.
+      this.unresolvedForwardReferences = [];
       this.forwardReferences.forEach(function (fRef, index, array) {
-        this.resolveForwardReference(fRef);
+        try {
+          this.resolveForwardReference(fRef);
+        } catch (error) {
+          this.unresolvedForwardReferences.push({ fullTypeName: fRef.fullTypeName, namespace: fRef.namespace,
+            filename: fRef.xsd && fRef.xsd.filename, message: error.message });
+        }
       }, this);
       this.dumpForwardReferences();
     }
