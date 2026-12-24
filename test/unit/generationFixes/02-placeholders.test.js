@@ -255,6 +255,8 @@ describe('Issue 2: ELEMENT_NOT_FOUND warnings', function() {
 });
 
 describe('Issue 2: generated bodies across the corpus and repros', function() {
+  // Every corpus fixture and repro is converted, which takes longer than the default 2 seconds.
+  // eslint-disable-next-line no-invalid-this
   this.timeout(120000);
 
   MODES.forEach((requestType) => {
@@ -273,10 +275,10 @@ describe('Issue 2: generated bodies across the corpus and repros', function() {
         if (!conversion.result || !conversion.result.result) {
           continue;
         }
-        getAllBodies(getCollection(conversion.result)).forEach((body) => {
+        for (const body of getAllBodies(getCollection(conversion.result))) {
           // Issue 23: a message without parts gets no envelope, so its body is empty.
           if (body === '') {
-            return;
+            continue;
           }
           checkedBodies++;
           if (body.includes('<error>')) {
@@ -288,7 +290,7 @@ describe('Issue 2: generated bodies across the corpus and repros', function() {
           if (!isWellFormed(body) && !(KNOWN_MALFORMED[testCase.name] && KNOWN_MALFORMED[testCase.name](body))) {
             problems.push(`${testCase.name}: not well-formed`);
           }
-        });
+        }
       }
       expect(checkedBodies).to.be.above(100);
       expect(problems).to.deep.equal([]);
