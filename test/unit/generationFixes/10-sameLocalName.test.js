@@ -203,7 +203,7 @@ describe('Issue 10: same local name in different schemas', function() {
         expect(requests).to.not.be.empty;
         requests.forEach((request) => {
           const body = getBodyContent(getRequestBody(request));
-          // The enc:ArrayOfString part stays out until the soapenc:Array issues (#12, #13) are fixed.
+          // Issue 13 still writes the enc:ArrayOfString part as an invalid <@_soapenc:arrayType/> element.
           expect(body).to.include([
             '      <Address>',
             '        <street>string</street>',

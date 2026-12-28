@@ -1,8 +1,11 @@
 const expect = require('chai').expect,
+  fs = require('fs'),
+  path = require('path'),
   { XSDToJsonSchemaParser } = require('../../../lib/XSDToJsonSchemaParser'),
   { Log } = require('../../../lib/WSDLObject'),
   { Xsd2JsonSchema, XsdFile } = require('../../../assets/xsd2jsonschemafaker'),
   {
+    CORPUS_DIR,
     convertWsdl,
     convertCorpus,
     readRepro,
@@ -253,20 +256,15 @@ describe('Issue 3: what was left out is reported in result.warnings', function()
           component: `complexType Bad${index}`
         };
       });
-    // Issue 12 declares the nested xmlns:soapenc on <schema>, so ArrayOfString converts and only the 40 remain.
-    expected.push({
-      code: 'XSD_COMPONENT_SKIPPED',
-      message: 'A namespace has not been defined for [soapenc:Array]',
-      schemaIndex: 0,
-      targetNamespace: 'urn:ex',
-      component: 'complexType ArrayOfString'
-    });
     expect(skipped).to.deep.equal(expected);
     expect(result.warnings).to.have.length(skipped.length);
   });
 
   it('reports the envelope-styles component once, although 2 bindings and 5 ports use the schema', async function() {
-    const { result } = await convertCorpus('envelope-styles.wsdl');
+    // Issue 12 declares the nested soapenc prefix on <schema>, so the component only fails when it is undeclared.
+    const content = fs.readFileSync(path.join(CORPUS_DIR, 'envelope-styles.wsdl'), 'utf8')
+        .replace(' xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/"', ''),
+      { result } = await convertWsdl(content);
     expect(getSchemaWarnings(result)).to.deep.equal([ENVELOPE_STYLES_SKIPPED]);
   });
 
@@ -285,9 +283,7 @@ describe('Issue 3: what was left out is reported in result.warnings', function()
 describe('Issue 3: retries stay bounded', function() {
   it('converts 40 bad components in under 3 times the time of the WSDL without them', async function() {
     const bad = readRepro('i3-perf-40-bad.wsdl'),
-      // ArrayOfString cannot be converted either until issue 12, so it goes too.
-      clean = bad.replace(/<xsd:complexType name="Bad\d+">.*?<\/xsd:complexType>\n/g, '')
-        .replace(/\s*<xsd:complexType name="ArrayOfString">[\s\S]*?<\/xsd:complexType>/, ''),
+      clean = bad.replace(/<xsd:complexType name="Bad\d+">.*?<\/xsd:complexType>\n/g, ''),
       badTimes = [],
       cleanTimes = [];
     expect((await convertWsdl(clean)).result.warnings).to.deep.equal([]);
