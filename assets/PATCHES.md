@@ -32,3 +32,13 @@ with the marker `[local patch]`.
   `SchemaBuilderXSD.getChildElement` writes the element with its type's sample value.
 - **Guarded by.** `test/unit/generationFixes/08-refToBuiltinGlobalElement.test.js`: "local patch of
   handleElementGlobal" fails without it, as do the forward and backward ref tests of the same file.
+
+## BuiltInTypeConverter.negativeInteger
+
+- **What changed.** `negativeInteger` sets `maximum = -1` (XML Schema Part 2 section 3.3.15: maxInclusive -1).
+  It used to set `maximum = 0` and `exclusiveMinimum = true`, a draft-04 boolean on the wrong bound.
+- **Why.** The converter writes draft-07 schema files, whose numeric `exclusiveMinimum` setter throws
+  `true must be a number`. Every element of type `xsd:negativeInteger` (or a restriction of it) failed to convert,
+  and the component holding it was replaced by a placeholder with an `XSD_COMPONENT_SKIPPED` warning.
+- **Guarded by.** `test/unit/generationFixes/09-negativeInteger.test.js`: "local patch of
+  BuiltInTypeConverter.negativeInteger" fails without it, as do the `i9.wsdl` conversion tests of the same file.

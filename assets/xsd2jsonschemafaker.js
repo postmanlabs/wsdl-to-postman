@@ -16445,8 +16445,9 @@
     // 3.4.15 negativeInteger: http://www.w3.org/TR/xmlschema11-2/#negativeInteger
     negativeInteger(node, jsonSchema, xsd) {
       jsonSchema.type = JSON_SCHEMA_TYPES.INTEGER;
-      jsonSchema.maximum = 0;
-      jsonSchema.exclusiveMinimum = true;
+      // [local patch] A draft-04 boolean exclusiveMinimum throws in a draft-07 schema file; negativeInteger is
+      // maxInclusive -1. See assets/PATCHES.md.
+      jsonSchema.maximum = -1;
       return true;
     }
   
