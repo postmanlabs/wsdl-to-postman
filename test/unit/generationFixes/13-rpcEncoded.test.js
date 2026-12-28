@@ -746,11 +746,6 @@ describe('Issue 21: generated collections validate against their WSDL', function
       expect(items).to.not.be.empty;
       items.forEach((item) => {
         const endpoints = result.requests[item.id].endpoints;
-        // An operation whose messages have no parts gets no envelope (issue 23), so its request names no operation.
-        if (item.name === 'echoVoid') {
-          expect(endpoints).to.deep.equal([]);
-          return;
-        }
         expect(endpoints, item.name).to.have.length(1);
         expect(endpoints[0].endpoint, item.name).to.match(new RegExp(` ${item.name}$`));
         expect(endpoints[0].mismatches, item.name).to.deep.equal([]);

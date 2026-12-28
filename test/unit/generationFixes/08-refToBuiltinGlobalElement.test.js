@@ -274,7 +274,7 @@ describe('Issue 8: generated bodies across the corpus and repros', function() {
           continue;
         }
         for (const body of getAllBodies(getCollection(conversion.result))) {
-          // Issue 23: a message without parts gets no envelope, so its body is empty.
+          // A message without parts on an HTTP binding has no body (issue 23 keeps it so).
           if (body === '') {
             continue;
           }
