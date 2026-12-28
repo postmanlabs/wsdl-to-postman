@@ -269,14 +269,19 @@ describe('Issue 3: what was left out is reported in result.warnings', function()
   });
 
   it('reports the hello_world_fault reference that cannot be resolved', async function() {
-    const { result } = await convertCorpus('hello_world_fault.wsdl');
-    // Issue 11 keeps the XML Schema default namespace, so type="int" no longer resolves to the element itself.
-    expect(result.warnings).to.deep.equal([{
+    // Issue 11 resolves type="int" to xsd:int, so only a non-built-in name still refers to its own element.
+    const content = fs.readFileSync(path.join(CORPUS_DIR, 'hello_world_fault.wsdl'), 'utf8')
+        .replace('<element name="int" nillable="true" type="int"/>',
+          '<element name="Code" nillable="true" type="Code"/>')
+        .replace('element="x1:int"', 'element="x1:Code"'),
+      { result } = await convertWsdl(content);
+    expect(getSchemaWarnings(result)).to.deep.equal([{
       code: 'XSD_UNRESOLVED_REFERENCE',
       message: 'Maximum call stack size exceeded',
-      type: 'int',
+      type: 'Code',
       namespace: 'http://apache.org/intfault/types'
     }]);
+    expect((await convertCorpus('hello_world_fault.wsdl')).result.warnings).to.deep.equal([]);
   });
 });
 

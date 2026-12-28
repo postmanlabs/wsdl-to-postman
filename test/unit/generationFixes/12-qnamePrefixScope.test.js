@@ -192,17 +192,19 @@ describe('Issue 12: QName prefixes reach xsd2jsonschema with their scope', funct
         async function() {
           const { result, envelopes, consoleErrors } = await convertRecording(readRepro('i12-nsTorture-nocdata.wsdl'),
               requestType),
-            body = getBodyContent(envelopes.PlaceOrder);
+            body = getBodyContent(envelopes.PlaceOrder),
+            // Money's base="decimal" relies on the default XSD namespace (issue 11).
+            total = getDecimalSample(envelopes.PlaceOrder, 'total', requestType);
           expect(consoleErrors).to.deep.equal([]);
-          // Issue 11 adds <total>2</total>, as Money's base="decimal" relies on the default XSD namespace.
-          expect(body).to.include([
+          expect(body).to.equal([
             '    <Order xmlns="urn:acme:orders" currency="string">',
             '      <id>100</id>',
             '      <customer>',
             '        <name>string</name>',
-            '      </customer>'
+            '      </customer>',
+            `      <total>${total}</total>`,
+            '    </Order>'
           ].join('\n'));
-          expect(body).to.not.include('could not be found');
           if (requestType === 'SOAP') {
             expect(result.warnings).to.deep.equal([]);
           }
