@@ -1,6 +1,7 @@
 const fs = require('fs'),
   path = require('path'),
   { XMLValidator } = require('fast-xml-parser'),
+  libxmljs = require('libxmljs2'),
   {
     SchemaPack
   } = require('../../../lib/SchemaPack'),
@@ -224,6 +225,51 @@ function isWellFormed(xml) {
   return XMLValidator.validate(xml) === true;
 }
 
+/**
+ * Tells whether a text is a namespace-well-formed XML document: well-formed, with every prefix it uses declared
+ * in scope (Namespaces in XML 1.0, section 5)
+ * @param {string} xml the text
+ * @returns {boolean} true when namespace-well-formed
+ */
+function isNamespaceWellFormed(xml) {
+  try {
+    // libxmljs2 reports an undeclared prefix as a non-fatal error of the parsed document.
+    return libxmljs.parseXml(xml).errors.length === 0;
+  }
+  catch (error) {
+    return false;
+  }
+}
+
+/**
+ * Lists every corpus fixture and repro as { name, convert(options) }
+ * @returns {Array} the cases
+ */
+function getAllCases() {
+  const cases = [],
+    addFile = (name, filePath) => {
+      cases.push({ name, convert: (options) => { return convertWsdl(fs.readFileSync(filePath, 'utf8'), options); } });
+    },
+    addFolder = (name, folder, rootFileName) => {
+      cases.push({ name, convert: (options) => { return convertFolder(readFolder(folder, rootFileName), options); } });
+    };
+  [CORPUS_DIR, path.join(CORPUS_DIR, 'wsdl20')].forEach((dir) => {
+    fs.readdirSync(dir).filter((file) => { return file.endsWith('.wsdl'); }).forEach((file) => {
+      addFile(path.relative(path.dirname(CORPUS_DIR), path.join(dir, file)), path.join(dir, file));
+    });
+  });
+  addFolder('corpus/imports', path.join(CORPUS_DIR, 'imports'), 'root.wsdl');
+  addFolder('corpus/wcf', path.join(CORPUS_DIR, 'wcf'), 'tempuri.org.wsdl');
+  addFolder('corpus/wsdl20/imports', path.join(CORPUS_DIR, 'wsdl20/imports'), 'root.wsdl');
+  fs.readdirSync(REPROS_DIR).forEach((file) => {
+    const filePath = path.join(REPROS_DIR, file);
+    fs.statSync(filePath).isDirectory() ?
+      addFolder('repros/' + file, filePath, 'root.wsdl') :
+      addFile('repros/' + file, filePath);
+  });
+  return cases;
+}
+
 module.exports = {
   APP_OPTIONS,
   CORPUS_DIR,
@@ -240,5 +286,7 @@ module.exports = {
   getAllBodies,
   buildWsdl,
   getBodyContent,
-  isWellFormed
+  isWellFormed,
+  isNamespaceWellFormed,
+  getAllCases
 };

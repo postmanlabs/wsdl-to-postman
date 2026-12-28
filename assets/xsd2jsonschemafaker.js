@@ -17166,7 +17166,13 @@
       const typeAttr = XsdFile.getAttrValue(node, XsdAttributes.TYPE);
       // TODO: id, defaut, fixed, nillable, abstract, substitutionGroup, block, final
   
-      if (typeAttr !== undefined) {
+      if (typeAttr !== undefined && this.namespaceManager.isBuiltInType(typeAttr, xsd)) {
+        // [local patch] A copy of a built-in type has no URI, so element references to it would serialize as {}
+        // or fail to resolve. See assets/PATCHES.md.
+        this.workingJsonSchema = this.namespaceManager.getType(nameAttr, jsonSchema, jsonSchema, xsd);
+        jsonSchema.setSubSchema(nameAttr, this.workingJsonSchema);
+        this.namespaceManager.builtInTypeConverter[new Qname(typeAttr).getLocal()](null, this.workingJsonSchema, xsd);
+      } else if (typeAttr !== undefined) {
         var typeName = typeAttr;
         var refType = this.namespaceManager.getTypeReference(
           typeName,

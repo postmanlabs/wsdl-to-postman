@@ -1214,7 +1214,9 @@ describe('SchemaBuilderXSD getElements', function () {
 
     expect(elements[3].name).to.equal('CreateQueueResponse');
     expect(elements[3].type).to.equal('complex');
-    expect(elements[3].children[0].name).to.equal('tns:CreateQueueResult');
+    expect(elements[3].children[0].name).to.equal('CreateQueueResult');
+    expect(elements[3].children[0].namespace).to.equal('http://queue.amazonaws.com/doc/2009-02-01/');
+    expect(elements[3].children[0].nsPrefix).to.equal('tns');
     expect(elements[3].children[0].isComplex).to.equal(true);
     expect(elements[3].children[0].children[0].name).to.equal('QueueUrl');
     expect(elements[3].children[0].children[0].type).to.equal('string');

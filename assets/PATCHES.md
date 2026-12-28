@@ -18,3 +18,17 @@ with the marker `[local patch]`.
 - **Guarded by.** `test/unit/generationFixes/03-schemaIsolation.test.js`: "local patch of
   NamespaceManager.resolveForwardReferences" and the `i3-dangling-self-reference.wsdl` and
   `i3-element-reference-cycle.wsdl` tests fail without it.
+
+## ConverterDraft04.handleElementGlobal
+
+- **What changed.** A global element whose `type` is a built-in XSD type (`<element name="X" type="xsd:string"/>`)
+  gets a named type: `namespaceManager.getType(name, ...)`, registered with `setSubSchema(name, ...)`, then filled with
+  the built-in type's facets by `namespaceManager.builtInTypeConverter[local name of the type](null, type, xsd)`.
+  Before, it registered an unnamed copy of the built-in type (`getBuiltInType`), which has no URI.
+- **Why.** An `<element ref="tns:X"/>` to such an element serialized as `{}` when X was declared before the ref, so
+  the element was dropped, and a forward reference to it threw `TypeError: Cannot read properties of undefined
+  (reading 'toString')` in `JsonSchemaRef.resolveRef`. Now both declaration orders give `{ "$ref":
+  "#/definitions/X" }` (`getType` also replaces a pending forward reference), and
+  `SchemaBuilderXSD.getChildElement` writes the element with its type's sample value.
+- **Guarded by.** `test/unit/generationFixes/08-refToBuiltinGlobalElement.test.js`: "local patch of
+  handleElementGlobal" fails without it, as do the forward and backward ref tests of the same file.

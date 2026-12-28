@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:o"  targetNamespace="urn:o">
+  <wsdl:types>
+<xsd:schema targetNamespace="urn:a" elementFormDefault="qualified"><xsd:element name="Item"><xsd:complexType><xsd:sequence><xsd:element name="v" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element><xsd:element name="D" type="xsd:date"/></xsd:schema><xsd:schema targetNamespace="urn:b" elementFormDefault="qualified"><xsd:element name="B" type="xsd:int"/><xsd:element name="Wrap"><xsd:complexType><xsd:sequence><xsd:element xmlns:q1="urn:a" ref="q1:D"/></xsd:sequence></xsd:complexType></xsd:element></xsd:schema><xsd:schema targetNamespace="urn:o" elementFormDefault="qualified" ><xsd:import namespace="urn:a"/><xsd:element name="Order"><xsd:complexType><xsd:sequence><xsd:element xmlns:q1="urn:b" ref="q1:B"/><xsd:element xmlns:q2="urn:b" ref="q2:Wrap"/></xsd:sequence></xsd:complexType></xsd:element></xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="In"><wsdl:part name="p" element="tns:Order"/></wsdl:message>
+  <wsdl:portType name="PT"><wsdl:operation name="Place"><wsdl:input message="tns:In"/></wsdl:operation></wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Place"><soap:operation soapAction="urn:o/Place"/><wsdl:input><soap:body use="literal" namespace="urn:o"/></wsdl:input></wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:B"><soap:address location="http://h/p"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

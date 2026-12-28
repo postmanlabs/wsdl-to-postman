@@ -182,7 +182,7 @@ describe('Generation fix 7: ElementResolver tracks recursion only for typed elem
       { name: 'r:Rec', type: 'Rec', children: [leaf('leaf', 'string'),
         { name: 'again', type: 'GroupHolder', children: [leaf('r:Rec', 'Rec')] }] }] });
     expect(elements.anon).to.deep.equal({ name: 'anon', type: 'complex', children: [leaf('label', 'string'),
-      { name: 'r:anon', type: 'anon', children: [leaf('label', 'string'), leaf('r:anon', 'error')] }] });
+      { name: 'anon', type: 'anon', children: [leaf('label', 'string'), leaf('anon', 'error')] }] });
     expect(elements.cyclicGroup).to.deep.equal({ name: 'cyclicGroup', type: 'complex', children: [
       { name: 'r:G1', type: 'G1', children: [{ name: 'r:G2', type: 'G2', children: [leaf('r:G1', 'G1')] }] }] });
   });

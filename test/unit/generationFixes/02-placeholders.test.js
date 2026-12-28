@@ -1,23 +1,18 @@
 const expect = require('chai').expect,
-  fs = require('fs'),
-  path = require('path'),
   { XMLParser } = require('../../../lib/XMLParser'),
   { SOAPBody } = require('../../../lib/utils/SOAPBody'),
   { createMissingRootElement } = require('../../../lib/utils/WSDLElementUtils'),
   {
-    CORPUS_DIR,
-    REPROS_DIR,
     convertWsdl,
     convertCorpus,
-    convertFolder,
-    readFolder,
     readRepro,
     getCollection,
     getRequests,
     getRequestBody,
     getExamples,
     getAllBodies,
-    isWellFormed
+    isWellFormed,
+    getAllCases
   } = require('./helpers'),
   MODES = ['SOAP', 'HTTP'],
   COLOUR_PLACEHOLDER = '<tns:colour>The element or type could not be found tns:Colour</tns:colour>',
@@ -54,35 +49,6 @@ function getRequest(result, name, envelopePrefix = 'soap') {
  */
 function getElementNotFound(result) {
   return result.warnings.filter((warning) => { return warning.code === 'ELEMENT_NOT_FOUND'; });
-}
-
-/**
- * Lists every corpus fixture and repro as { name, convert(options) }
- * @returns {Array} the cases
- */
-function getAllCases() {
-  const cases = [],
-    addFile = (name, filePath) => {
-      cases.push({ name, convert: (options) => { return convertWsdl(fs.readFileSync(filePath, 'utf8'), options); } });
-    },
-    addFolder = (name, folder, rootFileName) => {
-      cases.push({ name, convert: (options) => { return convertFolder(readFolder(folder, rootFileName), options); } });
-    };
-  [CORPUS_DIR, path.join(CORPUS_DIR, 'wsdl20')].forEach((dir) => {
-    fs.readdirSync(dir).filter((file) => { return file.endsWith('.wsdl'); }).forEach((file) => {
-      addFile(path.relative(path.dirname(CORPUS_DIR), path.join(dir, file)), path.join(dir, file));
-    });
-  });
-  addFolder('corpus/imports', path.join(CORPUS_DIR, 'imports'), 'root.wsdl');
-  addFolder('corpus/wcf', path.join(CORPUS_DIR, 'wcf'), 'tempuri.org.wsdl');
-  addFolder('corpus/wsdl20/imports', path.join(CORPUS_DIR, 'wsdl20/imports'), 'root.wsdl');
-  fs.readdirSync(REPROS_DIR).forEach((file) => {
-    const filePath = path.join(REPROS_DIR, file);
-    fs.statSync(filePath).isDirectory() ?
-      addFolder('repros/' + file, filePath, 'root.wsdl') :
-      addFile('repros/' + file, filePath);
-  });
-  return cases;
 }
 
 describe('Issue 2: an unresolved child keeps its name and namespace', function() {

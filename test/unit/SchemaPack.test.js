@@ -230,10 +230,13 @@ describe('SchemaPack convert unit test WSDL 1.1', function () {
       expectedOutput = `<?xml version="1.0" encoding="utf-8"?>
       <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
         <soap:Body>
-          <GetBookResponse xmlns="http://www.cleverbuilder.com/BookService/">
+          <GetBookResponse xmlns="http://www.cleverbuilder.com/BookService/"
+            xmlns:tns="http://www.cleverbuilder.com/BookService/">
             <tns:setFilterAnd>
               <tns:setFilterCondition>
-                <setFilterAnd/>
+                <setFilterAnd>
+                  <tns:setFilterCondition/>
+                </setFilterAnd>
               </tns:setFilterCondition>
             </tns:setFilterAnd>
           </GetBookResponse>

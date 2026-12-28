@@ -500,15 +500,13 @@ describe('Generation fix 6: repeated elements are written max(2, minOccurs) time
                 root(particles)).replace('<xsd:schema targetNamespace="urn:ex"', item('a', 'ax') + item('b', 'bx') +
                 '<xsd:schema xmlns:a="urn:a" xmlns:b="urn:b" targetNamespace="urn:ex"'), requestType);
             },
-            // The converter writes the content of a:Item in b:Item too, as it did before the repetition fixes.
-            A_ITEM = '<a:Item><ax>string</ax></a:Item>',
-            B_ITEM = '<b:Item><ax>string</ax></b:Item>',
+            A_ITEM = '<a:Item><a:ax>string</a:ax></a:Item>',
+            B_ITEM = '<b:Item><b:bx>string</b:bx></b:Item>',
+            ROOT = '<tns:Root xmlns:tns="urn:ex" xmlns:a="urn:a" xmlns:b="urn:b">',
             zRepeated = compact(await convert('', ' maxOccurs="unbounded"')),
             aRepeated = compact(await convert(' maxOccurs="unbounded"', ''));
-          expect(zRepeated).to.equal(`<tns:Root xmlns:tns="urn:ex">${A_ITEM}${B_ITEM}${STRING('z')}${STRING('z')}` +
-            '</tns:Root>');
-          expect(aRepeated).to.equal(`<tns:Root xmlns:tns="urn:ex">${A_ITEM}${A_ITEM}${B_ITEM}${STRING('z')}` +
-            '</tns:Root>');
+          expect(zRepeated).to.equal(`${ROOT}${A_ITEM}${B_ITEM}${STRING('z')}${STRING('z')}</tns:Root>`);
+          expect(aRepeated).to.equal(`${ROOT}${A_ITEM}${A_ITEM}${B_ITEM}${STRING('z')}</tns:Root>`);
         });
 
       it('bounds the output of a deep chain of nested repeats and converts it quickly', async function() {
