@@ -236,7 +236,10 @@ describe('Issue 24: soap:body parts, header-bound parts and MIME parts select wh
         });
         legacyQuotes.forEach((item) => {
           expect(getBody(getRequestBody(item))).to.not.include('<trace');
-          expect(getHeader(getRequestBody(item))).to.match(/<(soap|soap12):Header><trace>string<\/trace><\/\1:Header>/);
+          // Issue 25 qualifies the encoded header part with soap:header/@namespace.
+          expect(getHeader(getRequestBody(item))).to.match(new RegExp('^<(soap|soap12):Header><rpc:trace ' +
+            'xmlns:rpc="urn:acme:rpc" \\1:encodingStyle="[^"]+" [^>]*xsi:type="xsd:string">string</rpc:trace>' +
+            '</\\1:Header>$'));
         });
       });
 

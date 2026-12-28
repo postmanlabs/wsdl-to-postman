@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:typ" targetNamespace="urn:typ">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:typ" elementFormDefault="qualified">
+      <xsd:complexType name="Context">
+        <xsd:sequence>
+          <xsd:element name="user" type="xsd:string"/>
+          <xsd:element name="locale" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:element name="Ping"><xsd:complexType><xsd:sequence><xsd:element name="text" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="PingResponse"><xsd:complexType><xsd:sequence><xsd:element name="text" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="PingIn"><wsdl:part name="body" element="tns:Ping"/></wsdl:message>
+  <wsdl:message name="PingOut"><wsdl:part name="body" element="tns:PingResponse"/></wsdl:message>
+  <wsdl:message name="Headers">
+    <wsdl:part name="traceId" type="xsd:string"/>
+    <wsdl:part name="context" type="tns:Context"/>
+  </wsdl:message>
+  <wsdl:portType name="PingPT">
+    <wsdl:operation name="Ping"><wsdl:input message="tns:PingIn"/><wsdl:output message="tns:PingOut"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="PingBinding" type="tns:PingPT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Ping">
+      <soap:operation soapAction="urn:typ#Ping"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+        <soap:header message="tns:Headers" part="traceId" use="literal"/>
+        <soap:header message="tns:Headers" part="context" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+        <soap:header message="tns:Headers" part="traceId" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="PingService">
+    <wsdl:port name="PingPort" binding="tns:PingBinding"><soap:address location="http://localhost/ping"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:ex" targetNamespace="urn:ex">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:ex" elementFormDefault="qualified">
+      <xsd:element name="GetOrder"><xsd:complexType><xsd:sequence><xsd:element name="id" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="GetOrderResponse"><xsd:complexType><xsd:sequence><xsd:element name="status" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="Auth"><xsd:complexType><xsd:sequence><xsd:element name="token" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="Locale" type="xsd:string"/>
+      <xsd:element name="Trace"><xsd:complexType><xsd:sequence><xsd:element name="traceId" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="AuthError"><xsd:complexType><xsd:sequence><xsd:element name="reason" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="TraceError"><xsd:complexType><xsd:sequence><xsd:element name="detail" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="GetOrderIn"><wsdl:part name="body" element="tns:GetOrder"/></wsdl:message>
+  <wsdl:message name="GetOrderOut"><wsdl:part name="body" element="tns:GetOrderResponse"/></wsdl:message>
+  <wsdl:message name="AuthHeader"><wsdl:part name="auth" element="tns:Auth"/></wsdl:message>
+  <wsdl:message name="LocaleHeader"><wsdl:part name="locale" element="tns:Locale"/></wsdl:message>
+  <wsdl:message name="TraceHeader"><wsdl:part name="trace" element="tns:Trace"/></wsdl:message>
+  <wsdl:message name="AuthErrorMsg"><wsdl:part name="error" element="tns:AuthError"/></wsdl:message>
+  <wsdl:message name="TraceErrorMsg"><wsdl:part name="error" element="tns:TraceError"/></wsdl:message>
+  <wsdl:portType name="OrderPT">
+    <wsdl:operation name="GetOrder"><wsdl:input message="tns:GetOrderIn"/><wsdl:output message="tns:GetOrderOut"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="OrderBinding" type="tns:OrderPT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="GetOrder">
+      <soap:operation soapAction="urn:ex#GetOrder"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+        <soap:header message="tns:AuthHeader" part="auth" use="literal">
+          <soap:headerfault message="tns:AuthErrorMsg" part="error" use="literal"/>
+        </soap:header>
+        <soap:header message="tns:LocaleHeader" part="locale" use="literal">
+          <soap:headerfault xmlns:ex="urn:ex" message="ex:AuthErrorMsg" part="error" use="literal"/>
+        </soap:header>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+        <soap:header message="tns:TraceHeader" part="trace" use="literal">
+          <soap:headerfault message="tns:AuthErrorMsg" part="error" use="literal"/>
+          <soap:headerfault message="tns:TraceErrorMsg" part="error" use="literal"/>
+        </soap:header>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="OrderService">
+    <wsdl:port name="OrderPort" binding="tns:OrderBinding"><soap:address location="http://localhost/orders"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

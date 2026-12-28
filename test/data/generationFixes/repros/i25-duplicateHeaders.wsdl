@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:ex" targetNamespace="urn:ex">
+  <wsdl:types><xsd:schema targetNamespace="urn:ex" elementFormDefault="qualified">
+    <xsd:element name="A" type="xsd:string"/><xsd:element name="Res" type="xsd:string"/>
+    <xsd:element name="Auth"><xsd:complexType><xsd:sequence><xsd:element name="token" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+  </xsd:schema></wsdl:types>
+  <wsdl:message name="In"><wsdl:part name="p1" element="tns:A"/><wsdl:part name="p2" element="tns:A"/></wsdl:message>
+  <wsdl:message name="Out"><wsdl:part name="body" element="tns:Res"/></wsdl:message>
+  <wsdl:message name="H1"><wsdl:part name="h" element="tns:Auth"/></wsdl:message>
+  <wsdl:message name="H2"><wsdl:part name="h" element="tns:Auth"/></wsdl:message>
+  <wsdl:message name="T1"><wsdl:part name="tr" type="xsd:string"/></wsdl:message>
+  <wsdl:message name="T2"><wsdl:part name="tr" type="xsd:string"/></wsdl:message>
+  <wsdl:portType name="PT">
+    <wsdl:operation name="Lit"><wsdl:input message="tns:In"/><wsdl:output message="tns:Out"/></wsdl:operation>
+    <wsdl:operation name="Enc"><wsdl:input message="tns:In"/><wsdl:output message="tns:Out"/></wsdl:operation>
+    <wsdl:operation name="TypeLit"><wsdl:input message="tns:In"/><wsdl:output message="tns:Out"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Lit"><soap:operation soapAction="a"/>
+      <wsdl:input><soap:body use="literal"/>
+        <soap:header message="tns:H1" part="h" use="literal"/><soap:header message="tns:H2" part="h" use="literal"/><soap:header message="tns:H1" part="h" use="literal"/>
+      </wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="Enc"><soap:operation soapAction="b"/>
+      <wsdl:input><soap:body use="literal"/>
+        <soap:header message="tns:H1" part="h" use="encoded" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/><soap:header message="tns:H1" part="h" use="encoded" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+      </wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="TypeLit"><soap:operation soapAction="c"/>
+      <wsdl:input><soap:body use="literal"/>
+        <soap:header message="tns:T1" part="tr" use="literal"/><soap:header message="tns:T1" part="tr" use="literal"/><soap:header message="tns:T2" part="tr" use="literal"/>
+      </wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:B"><soap:address location="http://localhost/x"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

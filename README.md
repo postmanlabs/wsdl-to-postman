@@ -23,6 +23,7 @@ convert({ type: 'string', data: wsdl }, { requestType: 'SOAP' }, (err, result) =
 - `mime:multipartRelated` input parts become `body.attachments` rows with `settings.attachmentMode: 'swa'`, and only the SOAP body part goes in the envelope. A binding that references a `wsoma:OptimizedMimeSerialization` policy gets `settings.attachmentMode: 'mtom'`.
 - A `sp:UsernameToken` policy becomes `ws-security` auth with empty credentials, instead of a `wsse:Security` header in the envelope. SAML and transport binding headers stay in the envelope.
 - Each output becomes a `soap-example` with status 200, and each fault becomes one with status 500 and a `soap:Fault` envelope.
+- Each `soap:headerfault` element (once, however many headers declare it) becomes a `soap-example` named `<operation> header fault - <element>`, after the fault examples, with status 500, the header fault element in `soap:Header` and a `soap:Fault` without `detail` in `soap:Body`.
 - Sample values are the same on every run, so regenerating from an unchanged definition gives the same collection.
 
 ### Conversion warnings
@@ -46,7 +47,7 @@ The converter can emit these codes:
 | `BINDING_WITHOUT_PORT` | A binding is not referenced by any port, so its endpoint address is unknown. |
 | `NO_SERVICE` | The definition has no service. |
 | `NO_BINDINGS` | The definition has no bindings. |
-| `ELEMENT_NOT_FOUND` | An element or attribute inside a message could not be resolved from the schema (its type, or the element or attribute it references, is not defined), so the generated XML holds a placeholder for it. The entry names the `operation`, `binding`, `part` (`input`, `output`, `fault` or `header`) and the local `element` or `attribute` name. A part element that is itself missing is reported as `PART_ELEMENT_NOT_FOUND` instead. |
+| `ELEMENT_NOT_FOUND` | An element or attribute inside a message could not be resolved from the schema (its type, or the element or attribute it references, is not defined), so the generated XML holds a placeholder for it. The entry names the `operation`, `binding`, `part` (`input`, `output`, `fault`, `header` or `headerfault`) and the local `element` or `attribute` name. A part element that is itself missing is reported as `PART_ELEMENT_NOT_FOUND` instead, except for a `soap:headerfault`, whose unresolved message, part or element is reported as `ELEMENT_NOT_FOUND` with `part: 'headerfault'`. |
 
 A placeholder keeps the name and namespace of the element or attribute it stands for, and its text is `The element or type could not be found <QName>`, naming the missing reference as written in the definition: `<tns:colour>The element or type could not be found tns:Colour</tns:colour>` for a child whose type is missing, `<tns:NotDeclared xmlns:tns="urn:ex">The element or type could not be found tns:NotDeclared</tns:NotDeclared>` for a message part whose element is missing.
 
