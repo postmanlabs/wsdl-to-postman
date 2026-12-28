@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:ex" targetNamespace="urn:ex">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:ex" elementFormDefault="qualified">
+      <xsd:element name="GetOrder"><xsd:complexType><xsd:sequence><xsd:element name="id" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="GetOrderResponse"><xsd:complexType><xsd:sequence><xsd:element name="status" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="Auth"><xsd:complexType><xsd:sequence><xsd:element name="token" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="GetOrderIn">
+    <wsdl:part name="auth" element="tns:Auth"/>
+    <wsdl:part name="body" element="tns:GetOrder"/>
+  </wsdl:message>
+  <wsdl:message name="GetOrderOut">
+    <wsdl:part name="body" element="tns:GetOrderResponse"/>
+  </wsdl:message>
+  <wsdl:portType name="OrderPT">
+    <wsdl:operation name="GetOrder"><wsdl:input message="tns:GetOrderIn"/><wsdl:output message="tns:GetOrderOut"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="OrderBinding" type="tns:OrderPT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="GetOrder">
+      <soap:operation soapAction="urn:ex#GetOrder"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+        <soap:header message="tns:GetOrderIn" part="auth" use="literal"/>
+      </wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="OrderService">
+    <wsdl:port name="OrderPort" binding="tns:OrderBinding"><soap:address location="http://localhost/orders"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

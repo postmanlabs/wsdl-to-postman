@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:e" targetNamespace="urn:e">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:e" elementFormDefault="qualified">
+      <xsd:element name="A"><xsd:complexType><xsd:sequence><xsd:element name="a" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="B"><xsd:complexType><xsd:sequence><xsd:element name="b" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="AIn"><wsdl:part name="p" element="tns:A"/></wsdl:message>
+  <wsdl:message name="BIn"><wsdl:part name="p" element="tns:B"/></wsdl:message>
+  <wsdl:portType name="PT">
+    <wsdl:operation name="OpA"><wsdl:input message="tns:AIn"/><wsdl:output message="tns:AIn"/></wsdl:operation>
+    <wsdl:operation name="OpB"><wsdl:input message="tns:BIn"/><wsdl:output message="tns:BIn"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="Bd" type="tns:PT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="OpA"><soap:operation soapAction="urn:e#OpA"/><wsdl:input><soap:body parts="" use="literal"/></wsdl:input><wsdl:output><soap:body use="literal"/></wsdl:output></wsdl:operation>
+    <wsdl:operation name="OpB"><soap:operation soapAction="urn:e#OpB"/><wsdl:input><soap:body parts="" use="literal"/></wsdl:input><wsdl:output><soap:body use="literal"/></wsdl:output></wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:Bd"><soap:address location="http://localhost/e"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

@@ -858,7 +858,9 @@ describe('validateBody method with options', function () {
             detailedBlobValidation: true
           }
         ),
-        mismatchReason = 'Error validating message',
+        // The Body must hold the part, not be empty (issue 24).
+        mismatchReason = 'The Body must hold NumberToWords ("http://www.dataaccess.com/webservicesserver/"), ' +
+          'in that order and nothing else; it is empty',
         expected = getExpectedWithMismatchInEndpoint(
           expectedBase,
           'aebb36fc-1be3-44c3-8f4a-0b5042dc17d0',
@@ -920,7 +922,9 @@ describe('validateBody method with options', function () {
             detailedBlobValidation: true
           }
         ),
-        mismatchReason = 'Error validating message',
+        // The Body must hold the part, not be empty (issue 24).
+        mismatchReason = 'The Body must hold NumberToWords ("http://www.dataaccess.com/webservicesserver/"), ' +
+          'in that order and nothing else; it is empty',
         mismatch = withSuggestedFix(
           bodyMismatchMockWithReason(
             mismatchReason,
@@ -929,8 +933,18 @@ describe('validateBody method with options', function () {
           ),
           {
             key: '//soap:Body',
-            actualValue: '',
-            suggestedValue: '<NumberToWords >\n      <ubiNum>100</ubiNum>\n    </NumberToWords>'
+            actualValue: '<?xml version=\"1.0\" encoding=\"utf-8\"?>\n' +
+              '<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  ' +
+              '<soap:Body></soap:Body>\n' +
+              '</soap:Envelope>\n',
+            suggestedValue: '<?xml version=\"1.0\" encoding=\"utf-8\"?>\n' +
+              '<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  ' +
+              '<soap:Body>\n    ' +
+              '<NumberToWords xmlns=\"http://www.dataaccess.com/webservicesserver/\">\n      ' +
+              '<ubiNum>100</ubiNum>\n    ' +
+              '</NumberToWords>\n  ' +
+              '</soap:Body>\n' +
+              '</soap:Envelope>\n'
           }
         ),
         expected = getExpectedWithMismatchInEndpoint(
@@ -952,7 +966,9 @@ describe('validateBody method with options', function () {
             detailedBlobValidation: true
           }
         ),
-        mismatchReason = 'Error validating message',
+        // The Body must hold the part, not another element (issue 24).
+        mismatchReason = 'The Body must hold NumberToWords ("http://www.dataaccess.com/webservicesserver/"), ' +
+          'in that order and nothing else, not invalidRootElement (no namespace)',
         expected = getExpectedWithMismatchInEndpoint(
           expectedBase,
           'aebb36fc-1be3-44c3-8f4a-0b5042dc17d0',
@@ -976,7 +992,9 @@ describe('validateBody method with options', function () {
             detailedBlobValidation: true
           }
         ),
-        mismatchReason = 'Error validating message',
+        // The Body must hold the part, not another element (issue 24).
+        mismatchReason = 'The Body must hold NumberToWords ("http://www.dataaccess.com/webservicesserver/"), ' +
+          'in that order and nothing else, not invalidRootElement (no namespace)',
         mismatch = withSuggestedFix(
           bodyMismatchMockWithReason(
             mismatchReason,
@@ -985,8 +1003,19 @@ describe('validateBody method with options', function () {
           ),
           {
             key: '//soap:Body',
-            actualValue: '',
-            suggestedValue: '<NumberToWords >\n      <ubiNum>100</ubiNum>\n    </NumberToWords>'
+            actualValue: '<?xml version=\"1.0\" encoding=\"utf-8\"?>\n' +
+              '<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  ' +
+              '<soap:Body><invalidRootElement>This is an invalid root element for this operation' +
+              '</invalidRootElement></soap:Body>\n' +
+              '</soap:Envelope>\n',
+            suggestedValue: '<?xml version=\"1.0\" encoding=\"utf-8\"?>\n' +
+              '<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  ' +
+              '<soap:Body>\n    ' +
+              '<NumberToWords xmlns=\"http://www.dataaccess.com/webservicesserver/\">\n      ' +
+              '<ubiNum>100</ubiNum>\n    ' +
+              '</NumberToWords>\n  ' +
+              '</soap:Body>\n' +
+              '</soap:Envelope>\n'
           }
         ),
         expected = getExpectedWithMismatchInEndpoint(

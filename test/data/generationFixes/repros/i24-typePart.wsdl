@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:doc" targetNamespace="urn:doc">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:doc" elementFormDefault="qualified">
+      <xsd:complexType name="Order">
+        <xsd:sequence>
+          <xsd:element name="sku" type="xsd:string"/>
+          <xsd:element name="qty" type="xsd:int"/>
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:element name="Receipt"><xsd:complexType><xsd:sequence><xsd:element name="id" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="SubmitIn"><wsdl:part name="order" type="tns:Order"/></wsdl:message>
+  <wsdl:message name="SubmitOut"><wsdl:part name="receipt" element="tns:Receipt"/></wsdl:message>
+  <wsdl:portType name="PT">
+    <wsdl:operation name="Submit"><wsdl:input message="tns:SubmitIn"/><wsdl:output message="tns:SubmitOut"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Submit">
+      <soap:operation soapAction="urn:doc#Submit"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:B"><soap:address location="http://localhost/doc"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

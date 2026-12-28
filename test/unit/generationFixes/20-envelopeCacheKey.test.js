@@ -240,7 +240,8 @@ describe('Issue 20 envelope cache key covers every input that shapes the envelop
           uploadInline = getBodyContent(getBodyByName(requests, 'UploadInline'));
         expect(upload).to.include('<tns:Meta xmlns:tns="urn:a">');
         expect(upload).to.not.include('Doc');
-        expect(uploadInline).to.include('<tns:Doc>string</tns:Doc>');
+        // Without attachments both parts are written, as siblings under Body (issue 24).
+        expect(uploadInline).to.include('<tns:Doc xmlns:tns="urn:a">string</tns:Doc>');
       });
   });
 });

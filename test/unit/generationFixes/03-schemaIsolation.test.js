@@ -152,13 +152,17 @@ describe('Issue 3: a schema component that cannot be converted takes nothing els
         bodies.forEach((body) => {
           expect(body).to.not.match(/<\w+Request\/>/);
         });
-        expect(placeOrder).to.match(/<tns:PlaceOrder>\s*<tns:customerId>string<\/tns:customerId>/);
+        expect(placeOrder).to.match(
+          /<tns:PlaceOrder xmlns:tns="urn:acme:orders">\s*<tns:customerId>string<\/tns:customerId>/);
         expect(placeOrder).to.include('<tns:priority>low</tns:priority>');
         expect(placeOrder).to.match(/<tns:item currency="string" gift="true">\s*<tns:sku>string<\/tns:sku>/);
         expect(placeOrder).to.match(/<tns:shape>\s*<tns:label>string<\/tns:label>/);
-        expect(placeOrder).to.match(/<tns:AuthHeader>\s*<tns:username>string<\/tns:username>/);
-        expect(lookup).to.include('<tns:OrderId>string</tns:OrderId>');
-        expect(lookup).to.include('<tns:Options/>');
+        // The auth part is bound to soap:header, so it is in the Header only (issue 24).
+        expect(placeOrder).to.not.include('AuthHeader');
+        expect(getRequestBody(getRequest(result, 'PlaceOrder'))).to.match(
+          /<tns:AuthHeader xmlns:tns="urn:acme:orders">\s*<tns:username>string<\/tns:username>/);
+        expect(lookup).to.include('<tns:OrderId xmlns:tns="urn:acme:orders">string</tns:OrderId>');
+        expect(lookup).to.include('<tns:Options xmlns:tns="urn:acme:orders"/>');
         expect(quote).to.match(/<tns:street>string<\/tns:street>\s*<tns:city>string<\/tns:city>/);
         expect(quote).to.match(/<count>\d+<\/count>/);
         expect(legacyQuote).to.include('<flag xsi:type="xsd:boolean">true</flag>');

@@ -566,8 +566,9 @@ describe('Issue 21: rpc style', function() {
           '      <requestType>string</requestType>',
           '    </greetMe>'
         ].join('\n'));
-        expect(getBodies(wcf.result, 'MessageRequestReply').response).to.include(
-          '<IWcfProjectNService_MessageRequestReply_OutputMessage>\n      <MessageBody/>');
+        // A document style type= part is the type of Body itself, here xs:any, so Body is empty (issue 24).
+        expect(getExamples(getNamedRequests(wcf.result, 'MessageRequestReply')[0])[0].body)
+          .to.include('<soap12:Body/>');
         [helloWorld, wcf].forEach(({ result }) => {
           getAllBodies(getCollection(result)).forEach((body) => {
             expect(body).to.not.match(/<rpc\d*:/);
