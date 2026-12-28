@@ -452,12 +452,15 @@ describe('Issue 13: SOAP-encoded arrays', function() {
 
       it('labels with a prefix that elements carry without writing it (i13-unwrittenPrefix)', async function() {
         const { result } = await convertWsdl(readRepro('i13-unwrittenPrefix.wsdl'), { requestType });
-        // The part typed "P" is dropped and <pp> is empty for reasons of issue 22 and a chameleon type lookup.
+        // <pp> is empty for reasons of a chameleon type lookup; the unprefixed part type is in no namespace.
         expect(getBodies(result, 'Op').request).to.equal([
           `    <rpc:Op xmlns:rpc="urn:ex:rpc" ${ENCODING} xmlns:tns="urn:ex">`,
           '      <h xsi:type="tns:H">',
           '        <pp/>',
           '      </h>',
+          '      <p>',
+          '        <x xsi:type="xsd:int">100</x>',
+          '      </p>',
           '    </rpc:Op>'
         ].join('\n'));
       });
@@ -868,10 +871,10 @@ describe('Issue 21: generated collections validate against their WSDL', function
             '<wsdl:part name="itemId" type="xsd:int"/><wsdl:part name="box" type="tns:int"/>'),
         { result } = await convertWsdl(content),
         edited = await validateEditedBody(content, 'TagItem', (body) => {
-          return body.replace(/<box xsi:type="tns:int">[^<]*<\/box>/, '<box>abc</box>');
+          return body.replace(/<box xsi:type="tns:int">[\s\S]*?<\/box>/, '<box>abc</box>');
         }, { detailedBlobValidation: true });
-      // The sample is still the built-in's, which issue 22 replaces by the user type's.
-      expect(getBodies(result, 'TagItem').request).to.include('<box xsi:type="tns:int">2</box>');
+      expect(getBodies(result, 'TagItem').request).to.include(['      <box xsi:type="tns:int">',
+        '        <hi xsi:type="xsd:string">string</hi>', '      </box>'].join('\n'));
       expect(edited.endpoint.mismatches).to.deep.equal([]);
     });
 

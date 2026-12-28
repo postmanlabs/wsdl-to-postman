@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:tns="urn:b" targetNamespace="urn:b">
+  <wsdl:message name="StoreIn" xmlns="http://www.w3.org/2001/XMLSchema">
+    <wsdl:part name="data" type="base64Binary"/>
+    <wsdl:part name="when" type="dateTime"/>
+    <wsdl:part name="link" type="anyURI"/>
+    <wsdl:part name="count" type="int"/>
+  </wsdl:message>
+  <wsdl:message name="StoreOut">
+    <wsdl:part name="ok" type="boolean" xmlns="http://www.w3.org/2001/XMLSchema"/>
+    <wsdl:part name="stamp" type="dateTime" xmlns="http://www.w3.org/2001/XMLSchema"/>
+  </wsdl:message>
+  <wsdl:portType name="PT"><wsdl:operation name="Store"><wsdl:input message="tns:StoreIn"/><wsdl:output message="tns:StoreOut"/></wsdl:operation></wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Store">
+      <soap:operation soapAction="urn:b#Store"/>
+      <wsdl:input><soap:body use="literal" namespace="urn:b"/></wsdl:input>
+      <wsdl:output><soap:body use="literal" namespace="urn:b"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:B"><soap:address location="http://localhost/b"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

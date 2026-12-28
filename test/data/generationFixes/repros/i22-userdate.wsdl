@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:u" targetNamespace="urn:u">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:u">
+      <xsd:simpleType name="date"><xsd:restriction base="xsd:string"><xsd:enumeration value="TODAY"/><xsd:enumeration value="TOMORROW"/></xsd:restriction></xsd:simpleType>
+      <xsd:complexType name="int"><xsd:sequence><xsd:element name="hi" type="xsd:string"/></xsd:sequence></xsd:complexType>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="GetIn">
+    <wsdl:part name="when" type="tns:date"/>
+    <wsdl:part name="box" type="tns:int"/>
+  </wsdl:message>
+  <wsdl:message name="GetOut"><wsdl:part name="ok" type="xsd:boolean"/></wsdl:message>
+  <wsdl:portType name="PT"><wsdl:operation name="Get"><wsdl:input message="tns:GetIn"/><wsdl:output message="tns:GetOut"/></wsdl:operation></wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Get">
+      <soap:operation soapAction="urn:u#Get"/>
+      <wsdl:input><soap:body use="literal" namespace="urn:u"/></wsdl:input>
+      <wsdl:output><soap:body use="literal" namespace="urn:u"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:B"><soap:address location="http://localhost/u"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

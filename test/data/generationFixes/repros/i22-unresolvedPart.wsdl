@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:apachesoap="http://xml.apache.org/xml-soap"
+    xmlns:tns="urn:m" targetNamespace="urn:m">
+  <wsdl:message name="PutIn">
+    <wsdl:part name="map" type="apachesoap:Map"/>
+    <wsdl:part name="when" type="lost:dateTime"/>
+    <wsdl:part name="data" type="xsd:base64Binary"/>
+  </wsdl:message>
+  <wsdl:message name="PutOut"><wsdl:part name="ok" type="xsd:boolean"/></wsdl:message>
+  <wsdl:portType name="PT"><wsdl:operation name="Put"><wsdl:input message="tns:PutIn"/><wsdl:output message="tns:PutOut"/></wsdl:operation></wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Put">
+      <soap:operation soapAction="urn:m#Put"/>
+      <wsdl:input><soap:body use="literal" namespace="urn:m"/></wsdl:input>
+      <wsdl:output><soap:body use="literal" namespace="urn:m"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:B"><soap:address location="http://localhost/m"/></wsdl:port></wsdl:service>
+</wsdl:definitions>
