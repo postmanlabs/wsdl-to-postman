@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:r" targetNamespace="urn:r">
+  <wsdl:message name="GetIn"><wsdl:part name="id" type="xsd:string"/></wsdl:message>
+  <wsdl:portType name="PT">
+    <wsdl:operation name="Get"><wsdl:input message="tns:GetIn"/><wsdl:output message="tns:GetIn"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="LiteralBinding" type="tns:PT">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Get">
+      <soap:operation soapAction="urn:r#Get"/>
+      <wsdl:input><soap:body use="literal" namespace="urn:r:literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal" namespace="urn:r:literal:out"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="EncodedBinding" type="tns:PT">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Get">
+      <soap:operation soapAction="urn:r#Get"/>
+      <wsdl:input><soap:body use="encoded" namespace="urn:r:encoded" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></wsdl:input>
+      <wsdl:output><soap:body use="encoded" namespace="urn:r:encoded" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="OtherNamespaceBinding" type="tns:PT">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Get">
+      <soap:operation soapAction="urn:r#Get"/>
+      <wsdl:input><soap:body use="literal" namespace="urn:r:other"/></wsdl:input>
+      <wsdl:output><soap:body use="literal" namespace="urn:r:other"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S">
+    <wsdl:port name="LiteralPort" binding="tns:LiteralBinding"><soap:address location="http://localhost/literal"/></wsdl:port>
+    <wsdl:port name="EncodedPort" binding="tns:EncodedBinding"><soap:address location="http://localhost/encoded"/></wsdl:port>
+    <wsdl:port name="OtherNamespacePort" binding="tns:OtherNamespaceBinding"><soap:address location="http://localhost/other"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<description xmlns="http://www.w3.org/ns/wsdl" xmlns:wsoap="http://www.w3.org/ns/wsdl/soap"
+  xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:acme" targetNamespace="urn:acme">
+  <types><xs:schema targetNamespace="urn:acme" elementFormDefault="qualified">
+    <xs:element name="order" type="xs:string"/><xs:element name="authToken" type="xs:string"/></xs:schema></types>
+  <interface name="pt">
+    <operation name="placeSigned" pattern="http://www.w3.org/ns/wsdl/in-only"><input messageLabel="In" element="tns:order"/></operation>
+    <operation name="placeAnonymous" pattern="http://www.w3.org/ns/wsdl/in-only"><input messageLabel="In" element="tns:order"/></operation>
+  </interface>
+  <binding name="b" interface="tns:pt" type="http://www.w3.org/ns/wsdl/soap" wsoap:version="1.1"
+    wsoap:protocol="http://www.w3.org/2006/01/soap11/bindings/HTTP/">
+    <operation ref="tns:placeSigned" wsoap:action="s">
+      <input messageLabel="In"><wsoap:header element="tns:authToken" mustUnderstand="true"/></input>
+    </operation>
+    <operation ref="tns:placeAnonymous" wsoap:action="a"/>
+  </binding>
+  <service name="svc" interface="tns:pt"><endpoint name="p" binding="tns:b" address="https://example.test/o"/></service>
+</description>
