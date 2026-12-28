@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:ex" targetNamespace="urn:ex">
+  <wsdl:types>
+    <xs:schema>
+      <xs:complexType name="P"><xs:sequence><xs:element name="x" type="xs:int"/></xs:sequence></xs:complexType>
+    </xs:schema>
+    <xs:schema targetNamespace="urn:ex">
+      <xs:import/>
+      <xs:complexType name="H"><xs:sequence><xs:element name="pp" type="P"/></xs:sequence></xs:complexType>
+    </xs:schema>
+  </wsdl:types>
+  <wsdl:message name="In"><wsdl:part name="h" type="tns:H"/><wsdl:part name="p" type="P"/></wsdl:message>
+  <wsdl:portType name="PT"><wsdl:operation name="Op"><wsdl:input message="tns:In"/></wsdl:operation></wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Op"><soap:operation soapAction="a"/>
+      <wsdl:input><soap:body use="encoded" namespace="urn:ex:rpc"/></wsdl:input></wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="Svc"><wsdl:port name="P" binding="tns:B"><soap:address location="http://h/1"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

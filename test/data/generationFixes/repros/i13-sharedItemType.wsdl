@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="urn:ex" targetNamespace="urn:ex">
+  <types>
+    <xsd:schema targetNamespace="urn:ex" elementFormDefault="qualified">
+      <xsd:import namespace="http://schemas.xmlsoap.org/soap/encoding/"/>
+      <xsd:complexType name="item"><xsd:sequence><xsd:element name="v" type="xsd:string"/></xsd:sequence></xsd:complexType>
+      <xsd:complexType name="Holder"><xsd:sequence><xsd:element name="item" type="tns:item"/></xsd:sequence></xsd:complexType>
+      <xsd:complexType name="ArrayOfItem"><xsd:complexContent><xsd:restriction base="soapenc:Array"><xsd:attribute ref="soapenc:arrayType" wsdl:arrayType="tns:item[]"/></xsd:restriction></xsd:complexContent></xsd:complexType>
+      <xsd:element name="H" type="tns:Holder"/>
+    </xsd:schema>
+  </types>
+  <message name="DIn"><part name="p" element="tns:H"/></message>
+  <message name="TIn"><part name="h" type="tns:Holder"/><part name="a" type="tns:ArrayOfItem"/></message>
+  <portType name="PT"><operation name="Doc"><input message="tns:DIn"/></operation><operation name="R"><input message="tns:TIn"/></operation></portType>
+  <binding name="B" type="tns:PT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="Doc"><soap:operation soapAction="a"/><input><soap:body use="literal"/></input></operation>
+    <operation name="R"><soap:operation soapAction="r" style="rpc"/><input><soap:body use="literal" namespace="urn:r"/></input></operation>
+  </binding>
+  <service name="Svc"><port name="P" binding="tns:B"><soap:address location="http://h/1"/></port></service>
+</definitions>

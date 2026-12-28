@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="urn:ex" xmlns:imp="urn:imported" targetNamespace="urn:ex">
+  <types>
+    <xsd:schema targetNamespace="urn:ex">
+      <xsd:import namespace="http://schemas.xmlsoap.org/soap/encoding/"/>
+      <xsd:import namespace="urn:imported" schemaLocation="http://example.invalid/x.xsd"/>
+      <xsd:complexType name="Person"><xsd:sequence><xsd:element name="name" nillable="true" type="soapenc:string"/><xsd:element name="age" type="soapenc:int"/><xsd:element name="ext" type="imp:Ext"/><xsd:element name="later" type="tns:Later"/></xsd:sequence></xsd:complexType>
+      <xsd:complexType name="Later"><xsd:sequence><xsd:element name="z" type="xsd:string"/></xsd:sequence></xsd:complexType>
+      <xsd:element name="PersonEl" type="tns:Person"/>
+    </xsd:schema>
+  </types>
+  <message name="In"><part name="p" type="tns:Person"/><part name="s" type="soapenc:string"/></message>
+  <message name="DIn"><part name="p" element="tns:PersonEl"/></message>
+  <portType name="PT"><operation name="Op"><input message="tns:In"/></operation><operation name="Doc"><input message="tns:DIn"/></operation></portType>
+  <binding name="B" type="tns:PT">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="Op"><soap:operation soapAction="a"/><input><soap:body use="encoded" namespace="urn:r"/></input></operation>
+    <operation name="Doc"><soap:operation soapAction="b" style="document"/><input><soap:body use="literal"/></input></operation>
+  </binding>
+  <service name="Svc"><port name="P" binding="tns:B"><soap:address location="http://h/1"/></port></service>
+</definitions>

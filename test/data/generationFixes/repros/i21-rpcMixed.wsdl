@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:svc" xmlns:t="urn:types" targetNamespace="urn:svc">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:types" elementFormDefault="qualified">
+      <xsd:complexType name="Point">
+        <xsd:sequence><xsd:element name="x" type="xsd:int"/><xsd:element name="y" type="xsd:int"/></xsd:sequence>
+      </xsd:complexType>
+      <xsd:element name="Label" type="xsd:string"/>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="DrawIn">
+    <wsdl:part name="at" type="t:Point"/>
+    <wsdl:part name="label" element="t:Label"/>
+  </wsdl:message>
+  <wsdl:message name="DrawOut"><wsdl:part name="label" element="t:Label"/></wsdl:message>
+  <wsdl:portType name="PT">
+    <wsdl:operation name="Draw"><wsdl:input message="tns:DrawIn"/><wsdl:output message="tns:DrawOut"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Draw">
+      <soap:operation soapAction="urn:svc#Draw"/>
+      <wsdl:input><soap:body use="literal" namespace="urn:svc:rpc"/></wsdl:input>
+      <wsdl:output><soap:body use="literal" namespace="urn:svc:rpc"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:B"><soap:address location="http://h/p"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

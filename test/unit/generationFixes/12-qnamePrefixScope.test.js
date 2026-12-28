@@ -126,8 +126,9 @@ describe('Issue 12: QName prefixes reach xsd2jsonschema with their scope', funct
       });
 
       it('declares on <xsd:schema> a prefix the WSDL root declares and only base= uses', async function() {
+        // Issue 13 rewrites a restriction of soapenc:Array that names its member type, which then has no base=.
         const { result, envelopes, consoleErrors, schemaStrings } = await convertRecording(
-            readRepro('i12-rootOnlyPrefix.wsdl'), requestType),
+            readRepro('i12-rootOnlyPrefix.wsdl').replace(' wsdl:arrayType="xsd:string[]"', ''), requestType),
           schema = getSchemaString(schemaStrings, 'urn:ex');
         expect(consoleErrors).to.deep.equal([]);
         expect(getBodyContent(envelopes.Lookup)).to.equal(ORDER_ID);

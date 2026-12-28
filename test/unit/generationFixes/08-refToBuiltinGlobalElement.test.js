@@ -20,11 +20,6 @@ const expect = require('chai').expect,
   SCHEMA_DECLARATIONS = '<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:o"',
   // Bodies that are not namespace-well-formed for reasons owned by later issues, keyed by case name.
   KNOWN_MALFORMED = {
-    // Issue 13: SOAP-encoded arrays render as an invalid <@_...:arrayType/> element.
-    'corpus/axis1-interop-rpc-encoded.wsdl': (body) => { return (/<@_[\w.-]+:arrayType/).test(body); },
-    'corpus/envelope-styles.wsdl': (body) => { return (/<@_[\w.-]+:arrayType/).test(body); },
-    'repros/i13.wsdl': (body) => { return (/<@_[\w.-]+:arrayType/).test(body); },
-    'repros/i13b.wsdl': (body) => { return (/<@_[\w.-]+:arrayType/).test(body); },
     // Issue 28: enumeration values such as 'R&D' and '<none>' are not escaped.
     'repros/i28.wsdl': (body) => { return body.includes('R&D'); }
   },

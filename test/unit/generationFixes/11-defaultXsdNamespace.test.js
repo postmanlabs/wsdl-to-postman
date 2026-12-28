@@ -124,8 +124,8 @@ describe('Issue 11: built-ins written unprefixed under a default XML Schema name
           bodies = [getRequestBody(request), getExamples(request)[0].body];
         bodies.forEach((body) => {
           if (requestType === 'SOAP') {
-            expect(body.replace(/>\s+</g, '><')).to.include(
-              '<varString>string</varString><varInt>100</varInt><varFloat>2</varFloat>');
+            expect(body.replace(/>\s+</g, '><')).to.include('<varString xsi:type="xsd:string">string</varString>' +
+              '<varInt xsi:type="xsd:int">100</varInt><varFloat xsi:type="xsd:float">2</varFloat>');
           }
           expectSamples(body, 'varString', requestType, 'string', /^string$/);
           expectSamples(body, 'varInt', requestType, '100', INTEGER);

@@ -203,12 +203,11 @@ describe('Issue 10: same local name in different schemas', function() {
         expect(requests).to.not.be.empty;
         requests.forEach((request) => {
           const body = getBodyContent(getRequestBody(request));
-          // Issue 13 still writes the enc:ArrayOfString part as an invalid <@_soapenc:arrayType/> element.
           expect(body).to.include([
-            '      <Address>',
-            '        <street>string</street>',
-            '        <zip>100</zip>',
-            '      </Address>'
+            '      <address xsi:type="enc:Address">',
+            '        <street xsi:type="xsd:string">string</street>',
+            '        <zip xsi:type="xsd:int">100</zip>',
+            '      </address>'
           ].join('\n'));
           expect(body).to.not.include('city');
         });

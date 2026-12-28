@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:svc" xmlns:rpc="urn:types"
+    xmlns:soapenc="urn:not-soap-encoding" targetNamespace="urn:svc">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:not-soap-encoding" elementFormDefault="qualified">
+      <xsd:simpleType name="Note"><xsd:restriction base="xsd:string"><xsd:enumeration value="urgent"/></xsd:restriction></xsd:simpleType>
+    </xsd:schema>
+    <xsd:schema targetNamespace="urn:types" elementFormDefault="qualified">
+      <xsd:import namespace="urn:not-soap-encoding"/>
+      <xsd:complexType name="Point">
+        <xsd:sequence>
+          <xsd:element name="x" type="xsd:int"/>
+          <xsd:element name="note" type="soapenc:Note"/>
+        </xsd:sequence>
+      </xsd:complexType>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="MoveIn"><wsdl:part name="to" type="rpc:Point"/></wsdl:message>
+  <wsdl:portType name="PT"><wsdl:operation name="Move"><wsdl:input message="tns:MoveIn"/></wsdl:operation></wsdl:portType>
+  <wsdl:binding name="Literal" type="tns:PT">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Move">
+      <soap:operation soapAction="urn:svc#Move"/>
+      <wsdl:input><soap:body use="literal" namespace="urn:svc:rpc"/></wsdl:input>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="Encoded" type="tns:PT">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Move">
+      <soap:operation soapAction="urn:svc#MoveEncoded"/>
+      <wsdl:input><soap:body use="encoded" namespace="urn:svc:rpc"/></wsdl:input>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S">
+    <wsdl:port name="LiteralPort" binding="tns:Literal"><soap:address location="http://h/literal"/></wsdl:port>
+    <wsdl:port name="EncodedPort" binding="tns:Encoded"><soap:address location="http://h/encoded"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

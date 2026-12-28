@@ -161,7 +161,7 @@ describe('Issue 3: a schema component that cannot be converted takes nothing els
         expect(lookup).to.include('<tns:Options/>');
         expect(quote).to.match(/<tns:street>string<\/tns:street>\s*<tns:city>string<\/tns:city>/);
         expect(quote).to.match(/<count>\d+<\/count>/);
-        expect(legacyQuote).to.include('<flag>true</flag>');
+        expect(legacyQuote).to.include('<flag xsi:type="xsd:boolean">true</flag>');
         expect(notify).to.include('<tns:OrderId xmlns:tns="urn:acme:orders">string</tns:OrderId>');
         [placeOrder, lookup, quote, notify].forEach((body) => {
           expect(body).to.not.include(NOT_FOUND);
@@ -261,9 +261,11 @@ describe('Issue 3: what was left out is reported in result.warnings', function()
   });
 
   it('reports the envelope-styles component once, although 2 bindings and 5 ports use the schema', async function() {
-    // Issue 12 declares the nested soapenc prefix on <schema>, so the component only fails when it is undeclared.
+    // Issue 12 declares the nested soapenc prefix on <schema>, so the component only fails when it is undeclared;
+    // issue 13 rewrites a restriction of Array that names its member type, so it must not name one.
     const content = fs.readFileSync(path.join(CORPUS_DIR, 'envelope-styles.wsdl'), 'utf8')
-        .replace(' xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/"', ''),
+        .replace(' xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/"', '')
+        .replace(' wsdl:arrayType="xsd:string[]"', ''),
       { result } = await convertWsdl(content);
     expect(getSchemaWarnings(result)).to.deep.equal([ENVELOPE_STYLES_SKIPPED]);
   });

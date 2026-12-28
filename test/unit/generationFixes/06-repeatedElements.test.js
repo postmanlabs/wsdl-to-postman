@@ -398,14 +398,23 @@ describe('Generation fix 6: repeated elements are written max(2, minOccurs) time
       it('writes two siblings of one named type without maxOccurs as before (rpc type= part)', async function() {
         const { result } = await convertWsdl(readRepro('i6-sameTypeSiblings.wsdl'), { requestType }),
           response = getExamples(getRequest(result, 'Op'))[0];
-        expect(compact(getBodyContent(response.body))).to.equal('<Out><R><Arr/><n>string</n></R></Out>');
+        expect(compact(getBodyContent(response.body))).to.equal('<rpc:OpResponse xmlns:rpc="urn:ex"><result>' +
+          '<errors at="string"><x>string</x></errors><messages at="string"><x>string</x></messages><n>string</n>' +
+          '</result></rpc:OpResponse>');
       });
 
       it('writes two soapenc arrays of one type without maxOccurs as before, well-formed', async function() {
         const { result } = await convertWsdl(readRepro('i6-sameTypeSoapencArrays.wsdl'), { requestType }),
-          response = getExamples(getRequest(result, 'Get'))[0];
-        expect(compact(getBodyContent(response.body)))
-          .to.equal('<GetResp><ResultDescription><ArrayOfstring/></ResultDescription></GetResp>');
+          response = getExamples(getRequest(result, 'Get'))[0],
+          array = '<item xsi:type="xsd:string">string</item><item xsi:type="xsd:string">string</item>';
+        expect(compact(getBodyContent(response.body))).to.equal('<rpc:GetResponse xmlns:rpc="urn:svc" ' +
+          'soap:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" ' +
+          'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" ' +
+          'xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:ns3="urn:types">' +
+          '<result xsi:type="ns3:ResultDescription">' +
+          `<errors xsi:type="soapenc:Array" soapenc:arrayType="xsd:string[2]">${array}</errors>` +
+          `<messages xsi:type="soapenc:Array" soapenc:arrayType="xsd:string[2]">${array}</messages>` +
+          '</result></rpc:GetResponse>');
         expect(isWellFormed(response.body)).to.equal(true);
       });
 
