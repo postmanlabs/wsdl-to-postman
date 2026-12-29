@@ -19,10 +19,7 @@ const expect = require('chai').expect,
   // The schema of a repro, with the namespaces the converter declares on its copy.
   SCHEMA_DECLARATIONS = '<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:o"',
   // Bodies that are not namespace-well-formed for reasons owned by later issues, keyed by case name.
-  KNOWN_MALFORMED = {
-    // Issue 28: enumeration values such as 'R&D' and '<none>' are not escaped.
-    'repros/i28.wsdl': (body) => { return body.includes('R&D'); }
-  },
+  KNOWN_MALFORMED = {},
   WCF_WRAPPER = [
     '    <CustomWrapperName xmlns="http://mycustomwrappernamespace.com" xmlns:tns="http://tempuri.org/" ' +
       'xmlns:q3="CustomNamespace">',

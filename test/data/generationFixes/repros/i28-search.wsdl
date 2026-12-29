@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:ex" targetNamespace="urn:ex">
+  <types>
+    <xs:schema targetNamespace="urn:ex" elementFormDefault="qualified">
+      <xs:element name="Search">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="query" type="xs:string"/>
+            <xs:element name="pageSize" type="xs:int" default="25"/>
+            <xs:element name="sort" default="relevance">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="date"/>
+                  <xs:enumeration value="relevance"/>
+                  <xs:enumeration value="price"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:element>
+            <xs:element name="apiVersion" type="xs:string" fixed="2.1"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </types>
+  <message name="SearchIn"><part name="p" element="tns:Search"/></message>
+  <portType name="PT"><operation name="Search"><input message="tns:SearchIn"/><output message="tns:SearchIn"/></operation></portType>
+  <binding name="B" type="tns:PT">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+    <operation name="Search"><soap:operation soapAction="urn:ex#Search"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+  </binding>
+  <service name="S"><port name="P" binding="tns:B"><soap:address location="http://example.com/search"/></port></service>
+</definitions>

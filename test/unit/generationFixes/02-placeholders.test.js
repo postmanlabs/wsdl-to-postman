@@ -19,10 +19,7 @@ const expect = require('chai').expect,
   NOT_DECLARED_PLACEHOLDER = '<tns:NotDeclared xmlns:tns="urn:ex">The element or type could not be found ' +
     'tns:NotDeclared</tns:NotDeclared>',
   // Bodies that are not well-formed for reasons owned by later issues, keyed by case name.
-  KNOWN_MALFORMED = {
-    // Issue 28: enumeration values such as 'R&D' and '<none>' are not escaped.
-    'repros/i28.wsdl': (body) => { return body.includes('R&D'); }
-  };
+  KNOWN_MALFORMED = {};
 
 /**
  * Returns the request of a collection with the given name and, optionally, SOAP version

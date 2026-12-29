@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:ex" targetNamespace="urn:ex">
+  <types>
+    <xs:schema targetNamespace="urn:ex" elementFormDefault="qualified">
+      <xs:simpleType name="Mode"><xs:restriction base="xs:string"><xs:enumeration value="slow"/><xs:enumeration value="fast"/></xs:restriction></xs:simpleType>
+      <xs:attribute name="lang" type="xs:string" fixed="en"/>
+      <xs:attribute name="unit" type="xs:string"/>
+      <xs:attribute name="scale" type="xs:int" default="3"/>
+      <xs:complexType name="Base">
+        <xs:sequence><xs:element name="id" type="xs:string"/></xs:sequence>
+        <xs:attribute name="origin" type="xs:string" default="web"/>
+      </xs:complexType>
+      <xs:complexType name="Derived">
+        <xs:complexContent>
+          <xs:extension base="tns:Base">
+            <xs:sequence><xs:element name="name" type="xs:string"/></xs:sequence>
+            <xs:attribute name="channel" type="xs:string" fixed="api"/>
+          </xs:extension>
+        </xs:complexContent>
+      </xs:complexType>
+      <xs:element name="Order">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="customer" type="tns:Derived"/>
+          </xs:sequence>
+          <xs:attribute name="mode" type="tns:Mode" default="fast"/>
+          <xs:attribute name="version" type="xs:decimal" fixed="1.0"/>
+          <xs:attribute ref="tns:lang"/>
+          <xs:attribute ref="tns:unit" default="kg"/>
+          <xs:attribute ref="tns:scale" default="5"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </types>
+  <message name="OrderIn"><part name="p" element="tns:Order"/></message>
+  <portType name="PT"><operation name="Order"><input message="tns:OrderIn"/><output message="tns:OrderIn"/></operation></portType>
+  <binding name="B" type="tns:PT">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+    <operation name="Order"><soap:operation soapAction="urn:ex#Order"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+  </binding>
+  <service name="S"><port name="P" binding="tns:B"><soap:address location="http://example.com/order"/></port></service>
+</definitions>
