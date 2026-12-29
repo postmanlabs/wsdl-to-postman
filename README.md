@@ -34,8 +34,8 @@ The converter can emit these codes:
 
 | Code | Meaning |
 | --- | --- |
-| `PORTTYPE_NOT_FOUND` | A binding references a portType that is not defined. |
-| `PORTTYPE_OPERATION_NOT_FOUND` | A binding operation has no operation of the same name in its portType. |
+| `PORTTYPE_NOT_FOUND` | A WSDL 1.1 binding references a portType that is not defined, so its requests are generated from the binding and port with an empty Body and no examples. The entry names the `binding` and the `portType` as written, and the message names the `wsdl:import` it was expected from when one with a `location` has the namespace of its prefix and was not loaded. |
+| `PORTTYPE_OPERATION_NOT_FOUND` | A WSDL 1.1 binding operation has no operation of the same name in its portType, so its request has an empty Body and no examples. The entry names the `binding`, the `portType` and the `operation`. |
 | `MESSAGE_NOT_FOUND` | An operation input, output, fault or header references a message that is not defined. |
 | `PART_ELEMENT_NOT_FOUND` | A message part references a schema element that is not defined. |
 | `PART_TYPE_NOT_FOUND` | A message part references a schema type that is not defined. |
