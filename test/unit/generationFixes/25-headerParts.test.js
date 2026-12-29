@@ -347,17 +347,20 @@ describe('Issue 25 decision: one fault example per soap:headerfault', function (
             'tns:MissingError</tns:MissingError></soap:Header>'
         ]);
         if (requestType === 'SOAP') {
+          // Since issues 32 and 33 the message, part or element that does not resolve is what is reported.
           expect(result.warnings).to.deep.equal([
-            { code: 'ELEMENT_NOT_FOUND', message: 'The element NoSuchMsg in the headerfault of operation GetOrder ' +
-              'could not be resolved from the schema (tns:NoSuchMsg), so the generated XML contains a placeholder.',
-            operation: 'GetOrder', binding: 'OrderBinding', part: 'headerfault', element: 'NoSuchMsg' },
-            { code: 'ELEMENT_NOT_FOUND', message: 'The element nosuch in the headerfault of operation GetOrder ' +
-              'could not be resolved from the schema (nosuch), so the generated XML contains a placeholder.',
-            operation: 'GetOrder', binding: 'OrderBinding', part: 'headerfault', element: 'nosuch' },
-            { code: 'ELEMENT_NOT_FOUND', message: 'The element MissingError in the headerfault of operation ' +
-              'GetOrder could not be resolved from the schema (tns:MissingError), so the generated XML contains a ' +
-              'placeholder.', operation: 'GetOrder', binding: 'OrderBinding', part: 'headerfault',
-            element: 'MissingError' }
+            { code: 'MESSAGE_NOT_FOUND', message: 'The soap:headerfault of the input of operation "GetOrder" in ' +
+              'binding "OrderBinding" references message "tns:NoSuchMsg", which is not defined. Defined messages: ' +
+              'GetOrderIn, GetOrderOut, AuthHeader, AuthErrorMsg, BrokenErrorMsg. The generated XML contains a ' +
+              'placeholder.', binding: 'OrderBinding', operation: 'GetOrder', wsdlMessage: 'tns:NoSuchMsg' },
+            { code: 'PART_NOT_FOUND', message: 'The soap:headerfault of the input of operation "GetOrder" in ' +
+              'binding "OrderBinding" references part "nosuch" of message "tns:AuthErrorMsg", which has no part of ' +
+              'that name. Parts of the message: error. The generated XML contains a placeholder.',
+            binding: 'OrderBinding', operation: 'GetOrder', wsdlMessage: 'tns:AuthErrorMsg', part: 'nosuch' },
+            { code: 'PART_ELEMENT_NOT_FOUND', message: 'The soap:headerfault message "tns:BrokenErrorMsg" of ' +
+              'operation "GetOrder" has a part whose schema element "MissingError" is not defined. The generated ' +
+              'XML contains a placeholder.', binding: 'OrderBinding', operation: 'GetOrder',
+            wsdlMessage: 'tns:BrokenErrorMsg' }
           ]);
         }
       });

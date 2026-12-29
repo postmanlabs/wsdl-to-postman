@@ -1029,7 +1029,7 @@ describe('merge and validate', function () {
     });
   });
 
-  it('Should throw an error when no file in the folder has a service', function (done) {
+  it('Should take the only WSDL as the root when no file in the folder has a service', function (done) {
     let folderPath = path.join(__dirname, SEPARATED_FILES, '/noRootFile'),
       array = [
         { fileName: folderPath + '/Types.xsd' },
@@ -1040,11 +1040,30 @@ describe('merge and validate', function () {
       if (err) {
         expect.fail(null, null, err);
       }
-      expect(status.result).to.equal(false);
-      expect(status.reason).to.equal(MISSING_ROOT_FILE);
-      done();
+      expect(status.result).to.equal(true);
+      schemaPack.convert((error, result) => {
+        expect(error).to.equal(null);
+        expect(result.output[0].data.item).to.deep.equal([]);
+        done();
+      });
     });
   });
+
+  it('Should throw an error when no file in the folder has a service and several WSDLs could be the root',
+    function (done) {
+      const content = fs.readFileSync(path.join(__dirname,
+          '../data/generationFixes/repros/i35-twoAbstract/a.wsdl'), 'utf8'),
+        schemaPack = new SchemaPack({ type: 'folder', data: [{ fileName: '/a.wsdl', content },
+          { fileName: '/b.wsdl', content: content.replace(/urn:echo/g, 'urn:other') }] }, {});
+      schemaPack.mergeAndValidate((err, status) => {
+        if (err) {
+          expect.fail(null, null, err);
+        }
+        expect(status.result).to.equal(false);
+        expect(status.reason).to.equal(MISSING_ROOT_FILE);
+        done();
+      });
+    });
 
   it('Should create from folder where uses include tag', function (done) {
     let folderPath = path.join(__dirname, SEPARATED_FILES, '/includeTag'),

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:echo" targetNamespace="urn:echo" name="Echo">
+  <types>
+    <xsd:schema targetNamespace="urn:echo" elementFormDefault="qualified">
+      <xsd:element name="EchoRequest"><xsd:complexType><xsd:sequence><xsd:element name="text" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="EchoResponse"><xsd:complexType><xsd:sequence><xsd:element name="text" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:complexType name="T"><xsd:sequence><xsd:element name="v" type="xsd:string"/></xsd:sequence></xsd:complexType>
+    </xsd:schema>
+  </types>
+  <message name="EchoIn"><part name="a" type="xsd:string"/><part name="b" type="tns:Missing"/></message>
+  <message name="EchoOut"><part name="r" type="tns:T"/></message>
+  <message name="EncIn"><part name="a" type="xsd:string"/><part name="c" type="tns:MissingEnc"/><part name="d" element="tns:MissingEl"/></message>
+  <portType name="EchoPortType"><operation name="Echo"><input message="tns:EchoIn"/><output message="tns:EchoOut"/></operation>
+   <operation name="Enc"><input message="tns:EncIn"/><output message="tns:EchoOut"/></operation></portType>
+  <binding name="EchoBinding" type="tns:EchoPortType"><soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="Echo"><soap:operation soapAction="urn:echo#Echo"/><input><soap:body use="literal" parts="a" namespace="urn:echo"/></input><output><soap:body use="literal" namespace="urn:echo"/></output></operation>
+    <operation name="Enc"><soap:operation soapAction="urn:echo#Enc"/><input><soap:body use="encoded" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" namespace="urn:echo"/></input><output><soap:body use="encoded" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" namespace="urn:echo"/></output></operation></binding>
+<service name="EchoService"><port name="EchoPort" binding="tns:EchoBinding"><soap:address location="http://localhost:8080/echo"/></port></service></definitions>

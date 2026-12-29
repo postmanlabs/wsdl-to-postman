@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:ord" targetNamespace="urn:ord" name="Orders">
+  <types>
+    <xsd:schema targetNamespace="urn:ord" elementFormDefault="qualified">
+      <xsd:element name="OrderId" type="xsd:string"/>
+      <xsd:element name="OrderStatus" type="xsd:string"/>
+    </xsd:schema>
+  </types>
+  <!-- Document-literal: one part resolves, the body part Options and the header part Auth do not. -->
+  <message name="LookupRequest"><part name="id" element="tns:OrderId"/><part name="options" element="tns:Options"/><part name="auth" element="tns:Auth"/></message>
+  <message name="LookupResponse"><part name="status" element="tns:OrderStatus"/></message>
+  <message name="TraceHeader"><part name="trace" element="tns:Trace"/></message>
+  <portType name="OrderPortType">
+    <operation name="Lookup"><input message="tns:LookupRequest"/><output message="tns:LookupResponse"/></operation>
+  </portType>
+  <binding name="OrderBinding" type="tns:OrderPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="Lookup"><soap:operation soapAction="urn:ord#Lookup"/>
+      <input><soap:header message="tns:LookupRequest" part="auth" use="literal"/><soap:header message="tns:TraceHeader" part="trace" use="literal"/><soap:body use="literal" parts="id options"/></input>
+      <output><soap:body use="literal"/></output></operation>
+  </binding>
+  <service name="OrderService">
+    <port name="OrderPort" binding="tns:OrderBinding"><soap:address location="http://localhost:8080/orders"/></port>
+  </service>
+</definitions>
