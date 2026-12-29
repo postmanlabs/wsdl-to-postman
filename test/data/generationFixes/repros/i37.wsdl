@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<description xmlns="http://www.w3.org/ns/wsdl" targetNamespace="urn:acme" xmlns:tns="urn:acme"
+  xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:wsoap="http://www.w3.org/ns/wsdl/soap">
+  <types><xs:schema targetNamespace="urn:acme" elementFormDefault="qualified">
+    <xs:element name="getItem" type="xs:string"/><xs:element name="item" type="xs:string"/>
+    <xs:element name="stockError" type="xs:string"/></xs:schema></types>
+  <interface name="base">
+    <fault name="stockFault" element="tns:stockError"/>
+    <operation name="getItem" pattern="http://www.w3.org/ns/wsdl/in-out">
+      <input messageLabel="In" element="tns:getItem"/><output messageLabel="Out" element="tns:item"/>
+      <outfault ref="tns:stockFault" messageLabel="Out"/>
+    </operation>
+  </interface>
+  <interface name="derived" extends="tns:base"/>
+  <binding name="derivedSoap" interface="tns:derived" type="http://www.w3.org/ns/wsdl/soap" wsoap:version="1.1"
+           wsoap:protocol="http://www.w3.org/2006/01/soap11/bindings/HTTP/">
+    <operation ref="tns:getItem" wsoap:action="urn:acme:getItem"/>
+  </binding>
+  <service name="svc" interface="tns:derived">
+    <endpoint name="ep" binding="tns:derivedSoap" address="https://example.test/inv"/>
+  </service>
+</description>

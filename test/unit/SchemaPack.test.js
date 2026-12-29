@@ -230,10 +230,13 @@ describe('SchemaPack convert unit test WSDL 1.1', function () {
       expectedOutput = `<?xml version="1.0" encoding="utf-8"?>
       <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
         <soap:Body>
-          <GetBookResponse xmlns="http://www.cleverbuilder.com/BookService/">
+          <GetBookResponse xmlns="http://www.cleverbuilder.com/BookService/"
+            xmlns:tns="http://www.cleverbuilder.com/BookService/">
             <tns:setFilterAnd>
               <tns:setFilterCondition>
-                <setFilterAnd/>
+                <setFilterAnd>
+                  <tns:setFilterCondition/>
+                </setFilterAnd>
               </tns:setFilterCondition>
             </tns:setFilterAnd>
           </GetBookResponse>
@@ -353,16 +356,23 @@ describe('SchemaPack convert unit test WSDL 1.1 with options', function () {
           <wd:Put_Disability_Request xmlns:wd="urn:com.workday/bsvc" wd:Add_Only="true" wd:version="v39.0">
             <wd:Disability_Reference wd:Descriptor="string">
               <wd:ID wd:type="string"/>
+              <wd:ID wd:type="string"/>
             </wd:Disability_Reference>
             <wd:Disability_Data>
               <wd:ID>string</wd:ID>
               <wd:Name>string</wd:Name>
               <wd:Applicable_Subjects_Reference wd:Descriptor="string">
                 <wd:ID wd:type="string"/>
+                <wd:ID wd:type="string"/>
+              </wd:Applicable_Subjects_Reference>
+              <wd:Applicable_Subjects_Reference wd:Descriptor="string">
+                <wd:ID wd:type="string"/>
+                <wd:ID wd:type="string"/>
               </wd:Applicable_Subjects_Reference>
               <wd:Code>string</wd:Code>
               <wd:Description>string</wd:Description>
               <wd:Location_Reference wd:Descriptor="string">
+                <wd:ID wd:type="string" wd:parent_id="string" wd:parent_type="string"/>
                 <wd:ID wd:type="string" wd:parent_id="string" wd:parent_type="string"/>
               </wd:Location_Reference>
               <wd:Inactive>true</wd:Inactive>
@@ -1019,7 +1029,7 @@ describe('merge and validate', function () {
     });
   });
 
-  it('Should throw an error when no file in the folder has a service', function (done) {
+  it('Should take the only WSDL as the root when no file in the folder has a service', function (done) {
     let folderPath = path.join(__dirname, SEPARATED_FILES, '/noRootFile'),
       array = [
         { fileName: folderPath + '/Types.xsd' },
@@ -1030,11 +1040,30 @@ describe('merge and validate', function () {
       if (err) {
         expect.fail(null, null, err);
       }
-      expect(status.result).to.equal(false);
-      expect(status.reason).to.equal(MISSING_ROOT_FILE);
-      done();
+      expect(status.result).to.equal(true);
+      schemaPack.convert((error, result) => {
+        expect(error).to.equal(null);
+        expect(result.output[0].data.item).to.deep.equal([]);
+        done();
+      });
     });
   });
+
+  it('Should throw an error when no file in the folder has a service and several WSDLs could be the root',
+    function (done) {
+      const content = fs.readFileSync(path.join(__dirname,
+          '../data/generationFixes/repros/i35-twoAbstract/a.wsdl'), 'utf8'),
+        schemaPack = new SchemaPack({ type: 'folder', data: [{ fileName: '/a.wsdl', content },
+          { fileName: '/b.wsdl', content: content.replace(/urn:echo/g, 'urn:other') }] }, {});
+      schemaPack.mergeAndValidate((err, status) => {
+        if (err) {
+          expect.fail(null, null, err);
+        }
+        expect(status.result).to.equal(false);
+        expect(status.reason).to.equal(MISSING_ROOT_FILE);
+        done();
+      });
+    });
 
   it('Should create from folder where uses include tag', function (done) {
     let folderPath = path.join(__dirname, SEPARATED_FILES, '/includeTag'),

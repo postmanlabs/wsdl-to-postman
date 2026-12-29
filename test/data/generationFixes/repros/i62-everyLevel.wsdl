@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:t" targetNamespace="urn:t">
+  <documentation>1.0</documentation>
+  <documentation>2.0</documentation>
+  <types><xs:schema targetNamespace="urn:t" elementFormDefault="qualified"><xs:element name="Ping" type="xs:string"/></xs:schema></types>
+  <message name="PingIn"><documentation>3</documentation><part name="p" element="tns:Ping"/></message>
+  <portType name="PT"><documentation><x:i xmlns:x="urn:x">4</x:i></documentation><operation name="Ping"><documentation xml:lang="en">false</documentation><input message="tns:PingIn"/><output message="tns:PingIn"/></operation></portType>
+  <binding name="B" type="tns:PT"><documentation>5</documentation>
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+    <operation name="Ping"><documentation>6</documentation><soap:operation soapAction="urn:t#Ping"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+  </binding>
+  <service name="S">
+    <documentation>2024</documentation>
+    <port name="P" binding="tns:B"><documentation>0</documentation><soap:address location="http://example.com/ping"/></port>
+  </service>
+</definitions>

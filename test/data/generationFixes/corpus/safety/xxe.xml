@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<!DOCTYPE d [<!ENTITY xxe SYSTEM "file:///etc/hosts">]>
+<d>&xxe;</d>

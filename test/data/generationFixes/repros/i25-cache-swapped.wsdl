@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:cache" targetNamespace="urn:cache">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:cache" elementFormDefault="qualified">
+      <xsd:element name="Req"><xsd:complexType><xsd:sequence><xsd:element name="id" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="Res"><xsd:complexType><xsd:sequence><xsd:element name="status" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="Trace"><xsd:complexType><xsd:sequence><xsd:element name="traceId" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="TraceError"><xsd:complexType><xsd:sequence><xsd:element name="reason" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="In"><wsdl:part name="body" element="tns:Req"/></wsdl:message>
+  <wsdl:message name="Out"><wsdl:part name="body" element="tns:Res"/></wsdl:message>
+  <wsdl:message name="TraceHeader"><wsdl:part name="trace" element="tns:Trace"/></wsdl:message>
+  <wsdl:message name="TraceErrorMsg"><wsdl:part name="error" element="tns:TraceError"/></wsdl:message>
+  <wsdl:portType name="PT">
+    <wsdl:operation name="Traced"><wsdl:input message="tns:In"/><wsdl:output message="tns:Out"/></wsdl:operation>
+    <wsdl:operation name="Plain"><wsdl:input message="tns:In"/><wsdl:output message="tns:Out"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Plain">
+      <soap:operation soapAction="urn:cache#Plain"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="Traced">
+      <soap:operation soapAction="urn:cache#Traced"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+        <soap:header message="tns:TraceHeader" part="trace" use="literal">
+          <soap:headerfault message="tns:TraceErrorMsg" part="error" use="literal"/>
+        </soap:header>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S">
+    <wsdl:port name="P" binding="tns:B"><soap:address location="http://localhost/cache"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

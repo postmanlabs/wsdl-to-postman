@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:a" targetNamespace="urn:a">
+  <types>
+    <xsd:schema targetNamespace="urn:a" elementFormDefault="qualified">
+      <xsd:element name="Reqa"><xsd:complexType><xsd:sequence><xsd:element name="from_a" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+    </xsd:schema>
+  </types>
+  <message name="Ma"><part name="parameters" element="tns:Reqa"/></message>
+  <portType name="PTa"><operation name="Opa"><input message="tns:Ma"/></operation></portType>
+  <binding name="B" type="tns:PTa">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="Opa"><soap:operation soapAction="urn:a#Opa"/><input><soap:body use="literal"/></input></operation>
+  </binding>
+</definitions>

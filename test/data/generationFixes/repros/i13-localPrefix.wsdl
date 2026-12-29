@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:o" xmlns:p="urn:p" targetNamespace="urn:o">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:o">
+      <xsd:import namespace="http://schemas.xmlsoap.org/soap/encoding/"/>
+      <xsd:complexType name="ArrayOfString">
+        <xsd:complexContent>
+          <xsd:restriction base="soapenc:Array" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/">
+            <xsd:attribute ref="soapenc:arrayType" wsdl:arrayType="xsd:string[]"/>
+          </xsd:restriction>
+        </xsd:complexContent>
+      </xsd:complexType>
+    </xsd:schema>
+    <xsd:schema targetNamespace="urn:p" elementFormDefault="qualified">
+      <xsd:element name="Ping"><xsd:complexType><xsd:sequence><xsd:element name="text" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="EchoIn"><wsdl:part name="names" type="tns:ArrayOfString"/></wsdl:message>
+  <wsdl:message name="PingIn"><wsdl:part name="parameters" element="p:Ping"/></wsdl:message>
+  <wsdl:portType name="PT">
+    <wsdl:operation name="Echo"><wsdl:input message="tns:EchoIn"/></wsdl:operation>
+    <wsdl:operation name="Ping"><wsdl:input message="tns:PingIn"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Echo">
+      <soap:operation soapAction="urn:o/Echo" style="rpc"/>
+      <wsdl:input><soap:body use="encoded" namespace="urn:o" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></wsdl:input>
+    </wsdl:operation>
+    <wsdl:operation name="Ping">
+      <soap:operation soapAction="urn:o/Ping"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:B"><soap:address location="http://h/p"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

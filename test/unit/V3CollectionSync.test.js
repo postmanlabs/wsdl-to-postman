@@ -344,15 +344,34 @@ describe('syncV3Collection', function () {
       isUpload = (item) => { return item.name === 'UploadPhoto'; },
       existingUpload = find(existing.collection, isUpload);
     existingUpload.body.attachments = [
+      { cid: 'thumbnail=2@postman', src: 'images/thumb.png', contentType: 'image/png', disabled: true },
+      { cid: 'photo=1@postman', src: 'postman-cloud:///file-1', contentType: 'image/gif', description: 'Holiday' },
+      { cid: 'signature', src: 'sig.p7s' }
+    ];
+
+    expect(find(syncV3Collection(latest, existing).collection, isUpload).body.attachments).to.deep.equal([
+      { cid: 'photo=1@postman', src: 'postman-cloud:///file-1', contentType: 'image/jpeg', description: 'Holiday' },
+      // The definition gives no type for image/*, so the type the user chose stays.
+      { cid: 'thumbnail=2@postman', src: 'images/thumb.png', contentType: 'image/png', disabled: true },
+      { cid: 'signature', src: 'sig.p7s' }
+    ]);
+  });
+
+  it('Should keep the attachment rows of a collection whose cids are bare part names, under the new cids', function () {
+    const latest = generate(PHOTOS),
+      existing = withIds(latest),
+      isUpload = (item) => { return item.name === 'UploadPhoto'; },
+      existingUpload = find(existing.collection, isUpload);
+    // Before WS-I R2933 Content-IDs, the converter named each attachment after its part.
+    existingUpload.body.attachments = [
       { cid: 'thumbnail', src: 'images/thumb.png', contentType: 'image/png', disabled: true },
       { cid: 'photo', src: 'postman-cloud:///file-1', contentType: 'image/gif', description: 'Holiday' },
       { cid: 'signature', src: 'sig.p7s' }
     ];
 
     expect(find(syncV3Collection(latest, existing).collection, isUpload).body.attachments).to.deep.equal([
-      { cid: 'photo', src: 'postman-cloud:///file-1', contentType: 'image/jpeg', description: 'Holiday' },
-      // The definition gives no type for image/*, so the type the user chose stays.
-      { cid: 'thumbnail', src: 'images/thumb.png', contentType: 'image/png', disabled: true },
+      { cid: 'photo=1@postman', src: 'postman-cloud:///file-1', contentType: 'image/jpeg', description: 'Holiday' },
+      { cid: 'thumbnail=2@postman', src: 'images/thumb.png', contentType: 'image/png', disabled: true },
       { cid: 'signature', src: 'sig.p7s' }
     ]);
   });

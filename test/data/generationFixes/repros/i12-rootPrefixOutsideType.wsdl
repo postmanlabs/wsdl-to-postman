@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions targetNamespace="urn:ex" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:tns="urn:ex" xmlns:sh="urn:shared">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:shared" elementFormDefault="qualified">
+      <xsd:element name="Note" type="xsd:string"/>
+      <xsd:simpleType name="Level"><xsd:restriction base="xsd:int"/></xsd:simpleType>
+      <xsd:simpleType name="Flag"><xsd:restriction base="xsd:boolean"/></xsd:simpleType>
+    </xsd:schema>
+    <xsd:schema targetNamespace="urn:ex" elementFormDefault="qualified">
+      <xsd:element name="Order">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element ref="sh:Note"/>
+            <xsd:element name="code" type="tns:Code"/>
+            <xsd:element name="codes" type="tns:Codes"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="UrgentNote" type="xsd:string" substitutionGroup="sh:Note"/>
+      <xsd:simpleType name="Code"><xsd:union memberTypes="sh:Level sh:Flag"/></xsd:simpleType>
+      <xsd:simpleType name="Codes"><xsd:list itemType="sh:Level"/></xsd:simpleType>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="Req"><wsdl:part name="parameters" element="tns:Order"/></wsdl:message>
+  <wsdl:portType name="PT"><wsdl:operation name="PlaceOrder"><wsdl:input message="tns:Req"/></wsdl:operation></wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="PlaceOrder"><soap:operation soapAction="urn:ex:PlaceOrder"/><wsdl:input><soap:body use="literal"/></wsdl:input></wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:B"><soap:address location="https://example.test/s"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

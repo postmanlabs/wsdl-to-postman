@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:ord" targetNamespace="urn:ord">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:ord" elementFormDefault="qualified">
+      <xsd:element name="PlaceOrder"><xsd:complexType><xsd:sequence><xsd:element name="sku" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="PlaceOrderResult"><xsd:complexType><xsd:sequence><xsd:element name="id" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="Auth"><xsd:complexType><xsd:sequence><xsd:element name="token" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="Trace"><xsd:complexType><xsd:sequence><xsd:element name="traceId" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="PlaceOrderIn">
+    <wsdl:part name="body" element="tns:PlaceOrder"/>
+    <wsdl:part name="auth" element="tns:Auth"/>
+  </wsdl:message>
+  <wsdl:message name="PlaceOrderOut">
+    <wsdl:part name="result" element="tns:PlaceOrderResult"/>
+    <wsdl:part name="trace" element="tns:Trace"/>
+  </wsdl:message>
+  <wsdl:message name="TraceHeader"><wsdl:part name="trace" element="tns:Trace"/></wsdl:message>
+  <wsdl:portType name="OrderPT">
+    <wsdl:operation name="PlaceOrder"><wsdl:input message="tns:PlaceOrderIn"/><wsdl:output message="tns:PlaceOrderOut"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="OrderBinding" type="tns:OrderPT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="PlaceOrder">
+      <soap:operation soapAction="urn:ord#PlaceOrder"/>
+      <wsdl:input>
+        <soap:body parts="body" use="literal"/>
+        <soap:header message="tns:PlaceOrderIn" part="auth" use="literal"/>
+        <soap:header message="tns:TraceHeader" part="trace" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body parts="result" use="literal"/>
+        <soap:header message="tns:PlaceOrderOut" part="trace" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="OrderService">
+    <wsdl:port name="OrderPort" binding="tns:OrderBinding"><soap:address location="http://localhost/orders"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

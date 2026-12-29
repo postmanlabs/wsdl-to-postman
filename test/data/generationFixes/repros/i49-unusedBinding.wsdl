@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:t" targetNamespace="urn:t">
+  <wsdl:types><xsd:schema targetNamespace="urn:t" elementFormDefault="qualified"><xsd:element name="A" type="xsd:string"/><xsd:element name="B" type="xsd:string"/><xsd:element name="C" type="xsd:string"/></xsd:schema></wsdl:types>
+  <wsdl:message name="MA"><wsdl:part name="p" element="tns:A"/></wsdl:message>
+  <wsdl:message name="MB"><wsdl:part name="p" element="tns:B"/></wsdl:message>
+  <wsdl:message name="MC"><wsdl:part name="p" element="tns:C"/></wsdl:message>
+  <wsdl:portType name="PT">
+    <wsdl:operation name="OpA"><wsdl:input message="tns:MA"/></wsdl:operation>
+    <wsdl:operation name="OpB"><wsdl:input message="tns:MB"/></wsdl:operation>
+    <wsdl:operation name="OpC"><wsdl:input message="tns:MC"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="Unused" type="tns:PT"><soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="OpA"><soap:operation soapAction="urn:t#A"/><wsdl:input><soap:body use="literal"/></wsdl:input></wsdl:operation>
+    <wsdl:operation name="OpB"><soap:operation soapAction="urn:t#B"/><wsdl:input><soap:body use="literal"/></wsdl:input></wsdl:operation>
+    <wsdl:operation name="OpC"><soap:operation soapAction="urn:t#C"/><wsdl:input><soap:body use="literal"/></wsdl:input></wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="Used" type="tns:PT"><soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="OpA"><soap:operation soapAction="urn:t#A"/><wsdl:input><soap:body use="literal"/></wsdl:input></wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:Used"><soap:address location="https://p.example.com/x"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

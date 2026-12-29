@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:ex" targetNamespace="urn:ex">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:ex" elementFormDefault="qualified">
+      <xsd:complexType name="Pairs">
+        <xsd:sequence maxOccurs="unbounded">
+          <xsd:element name="key" type="xsd:string"/>
+          <xsd:element name="value" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:element name="Session">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="token" type="xsd:string" maxOccurs="unbounded"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="SetTags">
+        <xsd:complexType>
+          <xsd:sequence maxOccurs="unbounded">
+            <xsd:element name="key" type="xsd:string"/>
+            <xsd:element name="value" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="SetTagsResponse">
+        <xsd:complexType>
+          <xsd:choice maxOccurs="unbounded">
+            <xsd:element name="added" type="xsd:string"/>
+            <xsd:element name="skipped" type="xsd:string"/>
+          </xsd:choice>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="TagFault">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="reason" type="xsd:string" maxOccurs="unbounded"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="SessionHeader"><wsdl:part name="session" element="tns:Session"/></wsdl:message>
+  <wsdl:message name="SetTagsIn"><wsdl:part name="body" element="tns:SetTags"/></wsdl:message>
+  <wsdl:message name="SetTagsOut"><wsdl:part name="body" element="tns:SetTagsResponse"/></wsdl:message>
+  <wsdl:message name="SetTagsFault"><wsdl:part name="fault" element="tns:TagFault"/></wsdl:message>
+  <wsdl:message name="SetPairsIn"><wsdl:part name="pairs" type="tns:Pairs"/></wsdl:message>
+  <wsdl:portType name="TagsPT">
+    <wsdl:operation name="SetTags">
+      <wsdl:input message="tns:SetTagsIn"/>
+      <wsdl:output message="tns:SetTagsOut"/>
+      <wsdl:fault name="TagFault" message="tns:SetTagsFault"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:portType name="PairsPT">
+    <wsdl:operation name="SetPairs"><wsdl:input message="tns:SetPairsIn"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="TagsB" type="tns:TagsPT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="SetTags">
+      <soap:operation soapAction="urn:ex/SetTags"/>
+      <wsdl:input>
+        <soap:header message="tns:SessionHeader" part="session" use="literal"/>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="TagFault"><soap:fault name="TagFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="PairsB" type="tns:PairsPT">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="SetPairs">
+      <soap:operation soapAction="urn:ex/SetPairs"/>
+      <wsdl:input><soap:body use="literal" namespace="urn:ex:rpc"/></wsdl:input>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S">
+    <wsdl:port name="TagsP" binding="tns:TagsB"><soap:address location="http://h/tags"/></wsdl:port>
+    <wsdl:port name="PairsP" binding="tns:PairsB"><soap:address location="http://h/pairs"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

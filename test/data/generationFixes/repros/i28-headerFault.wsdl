@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:a&amp;b" targetNamespace="urn:a&amp;b">
+  <types>
+    <xs:schema targetNamespace="urn:a&amp;b" elementFormDefault="qualified">
+      <xs:simpleType name="Dept"><xs:restriction base="xs:string"><xs:enumeration value="R&amp;D"/></xs:restriction></xs:simpleType>
+      <xs:element name="Ping"><xs:simpleType><xs:restriction base="xs:string"><xs:pattern value="a&amp;b"/></xs:restriction></xs:simpleType></xs:element>
+      <xs:element name="Hdr" type="tns:Dept"/>
+      <xs:element name="Err" type="tns:Dept"/>
+      <xs:element name="HdrErr">
+        <xs:complexType>
+          <xs:sequence><xs:element name="dept" type="tns:Dept"/></xs:sequence>
+          <xs:attribute name="note" type="xs:string" fixed='say "R&amp;D" &lt;now&gt;'/>
+        </xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </types>
+  <message name="PingIn"><part name="p" element="tns:Ping"/></message>
+  <message name="HdrIn"><part name="h" element="tns:Hdr"/></message>
+  <message name="ErrMsg"><part name="e" element="tns:Err"/></message>
+  <message name="HdrErrMsg"><part name="f" element="tns:HdrErr"/></message>
+  <portType name="PT"><operation name="Ping"><input message="tns:PingIn"/><output message="tns:PingIn"/><fault name="Err" message="tns:ErrMsg"/></operation></portType>
+  <binding name="B" type="tns:PT">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+    <operation name="Ping">
+      <soap:operation soapAction="urn:t#Ping"/>
+      <input><soap:header message="tns:HdrIn" part="h" use="literal"><soap:headerfault message="tns:HdrErrMsg" part="f" use="literal"/></soap:header><soap:body use="literal"/></input>
+      <output><soap:header message="tns:HdrIn" part="h" use="literal"/><soap:body use="literal"/></output>
+      <fault name="Err"><soap:fault name="Err" use="literal"/></fault>
+    </operation>
+  </binding>
+  <service name="S"><port name="P" binding="tns:B"><soap:address location="http://example.com/ping"/></port></service>
+</definitions>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:b" targetNamespace="urn:b">
+  <types>
+    <xsd:schema targetNamespace="urn:b" elementFormDefault="qualified">
+      <xsd:element name="Reqb"><xsd:complexType><xsd:sequence><xsd:element name="from_b" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+    </xsd:schema>
+  </types>
+  <message name="M"><part name="parameters" element="tns:Reqb"/></message>
+  <portType name="PT"><operation name="Op"><input message="tns:M"/></operation></portType>
+</definitions>

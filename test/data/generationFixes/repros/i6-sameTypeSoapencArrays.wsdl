@@ -1,0 +1,25 @@
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="urn:svc" xmlns:ns3="urn:types" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" name="S" targetNamespace="urn:svc">
+  <types>
+    <schema xmlns="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:types" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap11-enc="http://schemas.xmlsoap.org/soap/encoding/" targetNamespace="urn:types">
+      <import namespace="http://schemas.xmlsoap.org/soap/encoding/"/>
+      <complexType name="ArrayOfstring">
+        <complexContent>
+          <restriction base="soap11-enc:Array">
+            <attribute ref="soap11-enc:arrayType" wsdl:arrayType="string[]"/></restriction></complexContent></complexType>
+      <complexType name="ResultDescription">
+        <sequence>
+          <element name="errors" type="tns:ArrayOfstring"/>
+          <element name="messages" type="tns:ArrayOfstring"/></sequence></complexType>
+    </schema>
+  </types>
+  <message name="GetReq"><part name="s" type="xsd:string"/></message>
+  <message name="GetResp"><part name="result" type="ns3:ResultDescription"/></message>
+  <portType name="PT"><operation name="Get"><input message="tns:GetReq"/><output message="tns:GetResp"/></operation></portType>
+  <binding name="B" type="tns:PT">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="Get"><soap:operation soapAction=""/>
+      <input><soap:body use="encoded" namespace="urn:svc" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></input>
+      <output><soap:body use="encoded" namespace="urn:svc" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></output></operation>
+  </binding>
+  <service name="S"><port name="P" binding="tns:B"><soap:address location="http://h/p"/></port></service>
+</definitions>

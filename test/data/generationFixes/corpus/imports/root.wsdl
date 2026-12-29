@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions name="Root"
+    targetNamespace="urn:acme:root"
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/"
+    xmlns:tns="urn:acme:root"
+    xmlns:msgs="urn:acme:messages"
+    xmlns:types="urn:acme:types"
+    xmlns:missing="urn:acme:missing"
+    xmlns:ext="urn:acme:ext"
+    xmlns:common="urn:acme:common">
+  <wsdl:import namespace="urn:acme:messages" location="defs/messages.wsdl"/>
+  <wsdl:import namespace="urn:acme:types" location="defs/types.wsdl"/>
+  <wsdl:import namespace="urn:acme:missing" location="defs/missing.wsdl"/>
+  <wsdl:import namespace="urn:acme:common" location="https://cdn.example.test/shared/common.wsdl"/>
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:acme:root">
+      <xsd:import namespace="urn:acme:ext" schemaLocation="types/ext.xsd"/>
+      <xsd:import namespace="http://schemas.xmlsoap.org/soap/encoding/"/>
+      <xsd:element name="rootThing" type="xsd:string"/>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:portType name="RootPortType">
+    <wsdl:operation name="Do">
+      <wsdl:input message="msgs:DoRequest"/>
+      <wsdl:output message="msgs:DoResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:message name="TypedMessage">
+    <wsdl:part name="a" element="types:order"/>
+    <wsdl:part name="b" element="missing:thing"/>
+    <wsdl:part name="c" element="ext:thing"/>
+    <wsdl:part name="d" element="common:item"/>
+    <wsdl:part name="e" element="types:ordr"/>
+    <wsdl:part name="f" type="soapenc:string"/>
+  </wsdl:message>
+  <wsdl:binding name="RootBinding" type="tns:RootPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Do">
+      <soap:operation soapAction="urn:do"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="RootService">
+    <wsdl:port name="RootPort" binding="tns:RootBinding">
+      <soap:address location="https://example.test/svc"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

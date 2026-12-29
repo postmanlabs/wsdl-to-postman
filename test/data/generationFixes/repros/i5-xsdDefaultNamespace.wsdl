@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:o" targetNamespace="urn:o">
+  <wsdl:types>
+    <schema xmlns="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:o" elementFormDefault="qualified">
+      <element name="Order">
+        <complexType>
+          <sequence>
+            <element name="id" type="xsd:string"/>
+            <choice>
+              <element name="a" type="xsd:string"/>
+              <any namespace="##other" processContents="lax"/>
+            </choice>
+          </sequence>
+          <anyAttribute processContents="lax"/>
+        </complexType>
+      </element>
+    </schema>
+  </wsdl:types>
+  <wsdl:message name="OrderIn"><wsdl:part name="p" element="tns:Order"/></wsdl:message>
+  <wsdl:portType name="PT">
+    <wsdl:operation name="Place"><wsdl:input message="tns:OrderIn"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Place"><soap:operation soapAction="urn:o/Place"/><wsdl:input><soap:body use="literal"/></wsdl:input></wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:B"><soap:address location="http://h/p"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

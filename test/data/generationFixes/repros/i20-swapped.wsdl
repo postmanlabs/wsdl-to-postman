@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:c" targetNamespace="urn:c">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:c" elementFormDefault="qualified">
+      <xsd:element name="Ping"><xsd:complexType><xsd:sequence><xsd:element name="v" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="Auth"><xsd:complexType><xsd:sequence><xsd:element name="token" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="PingMsg"><wsdl:part name="body" element="tns:Ping"/></wsdl:message>
+  <wsdl:message name="AuthMsg"><wsdl:part name="auth" element="tns:Auth"/></wsdl:message>
+  <wsdl:portType name="PT">
+    <wsdl:operation name="SecurePing"><wsdl:input message="tns:PingMsg"/></wsdl:operation>
+    <wsdl:operation name="PublicPing"><wsdl:input message="tns:PingMsg"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="PublicPing">
+      <soap:operation soapAction="urn:c#PublicPing"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+    </wsdl:operation>
+    <wsdl:operation name="SecurePing">
+      <soap:operation soapAction="urn:c#SecurePing"/>
+      <wsdl:input><soap:body use="literal"/><soap:header message="tns:AuthMsg" part="auth" use="literal"/></wsdl:input>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:B"><soap:address location="http://localhost/c"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:b" targetNamespace="urn:b">
+  <wsdl:message name="In">
+    <wsdl:part name="dur" type="xsd:duration"/>
+    <wsdl:part name="yr" type="xsd:gYear"/>
+    <wsdl:part name="ym" type="xsd:gYearMonth"/>
+    <wsdl:part name="by" type="xsd:byte"/>
+    <wsdl:part name="ub" type="xsd:unsignedByte"/>
+    <wsdl:part name="hx" type="xsd:hexBinary"/>
+    <wsdl:part name="tm" type="xsd:time"/>
+    <wsdl:part name="neg" type="xsd:negativeInteger"/>
+  </wsdl:message>
+  <wsdl:message name="Out">
+    <wsdl:part name="md" type="xsd:gMonthDay"/>
+    <wsdl:part name="dd" type="xsd:gDay"/>
+    <wsdl:part name="mm" type="xsd:gMonth"/>
+    <wsdl:part name="np" type="xsd:nonPositiveInteger"/>
+    <wsdl:part name="tok" type="xsd:token"/>
+    <wsdl:part name="qn" type="xsd:QName"/>
+    <wsdl:part name="any" type="xsd:anySimpleType"/>
+  </wsdl:message>
+  <wsdl:portType name="PT"><wsdl:operation name="Op"><wsdl:input message="tns:In"/><wsdl:output message="tns:Out"/></wsdl:operation></wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Op">
+      <soap:operation soapAction="urn:b#Op"/>
+      <wsdl:input><soap:body use="literal" namespace="urn:b"/></wsdl:input>
+      <wsdl:output><soap:body use="literal" namespace="urn:b"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:B"><soap:address location="http://localhost/b"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

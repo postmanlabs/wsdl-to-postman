@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:acme" targetNamespace="urn:acme">
+  <types><xs:schema targetNamespace="urn:acme" elementFormDefault="qualified">
+    <xs:element name="order" type="xs:string"/><xs:element name="authToken" type="xs:string"/></xs:schema></types>
+  <message name="orderMsg"><part name="p" element="tns:order"/></message>
+  <message name="authMsg"><part name="h" element="tns:authToken"/></message>
+  <portType name="pt"><operation name="placeSigned"><input message="tns:orderMsg"/></operation>
+    <operation name="placeAnonymous"><input message="tns:orderMsg"/></operation></portType>
+  <binding name="b" type="tns:pt"><soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+    <operation name="placeSigned"><soap:operation soapAction="s"/><input><soap:header message="tns:authMsg" part="h" use="literal"/><soap:body use="literal"/></input></operation>
+    <operation name="placeAnonymous"><soap:operation soapAction="a"/><input><soap:body use="literal"/></input></operation>
+  </binding>
+  <service name="svc"><port name="p" binding="tns:b"><soap:address location="https://example.test/o"/></port></service>
+</definitions>

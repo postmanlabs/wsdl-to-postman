@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:echo" targetNamespace="urn:echo" name="Echo">
+  <types>
+    <xsd:schema targetNamespace="urn:echo" elementFormDefault="qualified">
+      <xsd:element name="EchoRequest"><xsd:complexType><xsd:sequence><xsd:element name="text" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="EchoResponse"><xsd:complexType><xsd:sequence><xsd:element name="text" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:complexType name="T"><xsd:sequence><xsd:element name="v" type="xsd:string"/></xsd:sequence></xsd:complexType>
+    </xsd:schema>
+  </types>
+  <message name="In"><part name="body" element="tns:EchoRequest"/><part name="att" type="tns:MissingBin"/><part name="meta" type="tns:MissingMeta"/></message>
+  <message name="Out"><part name="body" element="tns:EchoResponse"/><part name="att" type="tns:MissingBin"/></message>
+  <message name="HF"><part name="x" type="tns:HFType"/><part name="y" element="tns:HFElem"/></message>
+  <message name="Hdr"><part name="h1" type="xsd:string"/><part name="h2" type="tns:HdrMissing"/></message>
+  <portType name="EchoPortType"><operation name="Echo"><input message="tns:In"/><output message="tns:Out"/></operation></portType>
+  <binding name="EchoBinding" type="tns:EchoPortType"><soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="Echo"><soap:operation soapAction="urn:echo#Echo"/>
+     <input><mime:multipartRelated><mime:part><soap:header message="tns:Hdr" part="h2" use="literal"><soap:headerfault message="tns:HF" part="x" use="literal"/><soap:headerfault message="tns:HF" part="y" use="literal"/></soap:header><soap:header message="tns:Hdr" use="literal"/><soap:body parts="body meta" use="literal"/></mime:part><mime:part><mime:content part="att" type="application/octet-stream"/></mime:part></mime:multipartRelated></input>
+     <output><mime:multipartRelated><mime:part><soap:body parts="body" use="literal"/></mime:part><mime:part><mime:content part="att" type="application/octet-stream"/></mime:part></mime:multipartRelated></output></operation></binding>
+  <service name="EchoService"><port name="EchoPort" binding="tns:EchoBinding"><soap:address location="http://localhost:8080/echo"/></port></service></definitions>

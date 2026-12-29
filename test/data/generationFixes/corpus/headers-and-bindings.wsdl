@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original fixture covering soap:header, headerfault, rpc, one-way, overloads, MIME, SOAP 1.2, policies and HTTP bindings. -->
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+                  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+                  xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/"
+                  xmlns:http="http://schemas.xmlsoap.org/wsdl/http/"
+                  xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/"
+                  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+                  xmlns:wsp="http://www.w3.org/ns/ws-policy"
+                  xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata"
+                  xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl"
+                  xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd"
+                  xmlns:tns="urn:acme:svc"
+                  targetNamespace="urn:acme:svc">
+  <wsp:Policy wsu:Id="p1">
+    <wsaw:UsingAddressing/>
+  </wsp:Policy>
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:acme:svc">
+      <xsd:import namespace="urn:acme:other" schemaLocation="other.xsd"/>
+      <xsd:element name="Ping" type="xsd:string"/>
+      <xsd:element name="Pong" type="xsd:string"/>
+      <xsd:element name="Auth" type="xsd:string"/>
+      <xsd:element name="AuthFault" type="xsd:string"/>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="PingIn"><wsdl:part name="body" element="tns:Ping"/></wsdl:message>
+  <wsdl:message name="PongOut"><wsdl:part name="body" element="tns:Pong"/></wsdl:message>
+  <wsdl:message name="AuthHeader"><wsdl:part name="auth" element="tns:Auth"/></wsdl:message>
+  <wsdl:message name="AuthFaultHeader"><wsdl:part name="fault" element="tns:AuthFault"/></wsdl:message>
+  <wsdl:message name="RpcIn">
+    <wsdl:part name="a" type="xsd:int"/>
+    <wsdl:part name="b" type="xsd:string"/>
+  </wsdl:message>
+  <wsdl:message name="RpcOut"><wsdl:part name="result" type="xsd:int"/></wsdl:message>
+  <wsdl:message name="Dup"><wsdl:part name="x" type="xsd:int"/></wsdl:message>
+  <wsdl:message name="Dup"><wsdl:part name="y" type="xsd:int"/></wsdl:message>
+  <wsdl:portType name="SvcPortType">
+    <wsdl:operation name="Ping" parameterOrder="body">
+      <wsdl:documentation> Ping the service. </wsdl:documentation>
+      <wsdl:input message="tns:PingIn" wsaw:Action="urn:acme:svc/Ping"/>
+      <wsdl:output message="tns:PongOut"/>
+      <wsdl:fault name="AuthFault" message="tns:AuthFaultHeader"/>
+    </wsdl:operation>
+    <wsdl:operation name="Add" parameterOrder="a b">
+      <wsdl:input message="tns:RpcIn"/>
+      <wsdl:output message="tns:RpcOut"/>
+    </wsdl:operation>
+    <wsdl:operation name="Notify">
+      <wsdl:input message="tns:PingIn"/>
+    </wsdl:operation>
+    <wsdl:operation name="Over">
+      <wsdl:input name="OverA" message="tns:PingIn"/>
+      <wsdl:output name="OverAResponse" message="tns:PongOut"/>
+    </wsdl:operation>
+    <wsdl:operation name="Over">
+      <wsdl:input name="OverB" message="tns:RpcIn"/>
+      <wsdl:output name="OverBResponse" message="tns:RpcOut"/>
+    </wsdl:operation>
+    <wsdl:operation name="Attach">
+      <wsdl:input message="tns:PingIn"/>
+      <wsdl:output message="tns:PongOut"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="DocBinding" type="tns:SvcPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Ping">
+      <soap:operation soapAction="urn:acme:svc/Ping"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+        <soap:header message="tns:AuthHeader" part="auth" use="literal">
+          <soap:headerfault message="tns:AuthFaultHeader" part="fault" use="literal"/>
+        </soap:header>
+      </wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="AuthFault"><soap:fault name="AuthFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="Add">
+      <soap:operation soapAction="urn:acme:svc/Add" style="rpc"/>
+      <wsdl:input><soap:body use="literal" namespace="urn:acme:rpc" parts="a b"/></wsdl:input>
+      <wsdl:output><soap:body use="literal" namespace="urn:acme:rpc"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="Notify">
+      <soap:operation soapAction="urn:acme:svc/Notify"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+    </wsdl:operation>
+    <wsdl:operation name="Over">
+      <soap:operation soapAction="urn:acme:svc/OverB"/>
+      <wsdl:input name="OverB"><soap:body use="literal"/></wsdl:input>
+      <wsdl:output name="OverBResponse"><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="Attach">
+      <soap:operation soapAction="urn:acme:svc/Attach"/>
+      <wsdl:input>
+        <mime:multipartRelated>
+          <mime:part><soap:body use="literal"/></mime:part>
+          <mime:part><mime:content part="doc" type="application/pdf"/></mime:part>
+        </mime:multipartRelated>
+      </wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="Soap12Binding" type="tns:SvcPortType">
+    <wsp:Policy>
+      <wsam:Addressing wsp:Optional="true"><wsp:Policy/></wsam:Addressing>
+    </wsp:Policy>
+    <soap12:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Ping">
+      <soap12:operation soapAction="urn:acme:svc/Ping" soapActionRequired="true"/>
+      <wsdl:input><soap12:body use="literal"/></wsdl:input>
+      <wsdl:output><soap12:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="PolicyRefBinding" type="tns:SvcPortType">
+    <wsp:PolicyReference URI="#p1"/>
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+  </wsdl:binding>
+  <wsdl:binding name="HttpBinding" type="tns:SvcPortType">
+    <http:binding verb="GET"/>
+  </wsdl:binding>
+  <wsdl:service name="SvcService">
+    <wsdl:port name="DocPort" binding="tns:DocBinding">
+      <soap:address location="https://example.test/doc"/>
+    </wsdl:port>
+    <wsdl:port name="Soap12Port" binding="tns:Soap12Binding">
+      <soap12:address location="https://example.test/soap12"/>
+    </wsdl:port>
+    <wsdl:port name="PolicyRefPort" binding="tns:PolicyRefBinding">
+      <soap:address location="https://example.test/policy"/>
+    </wsdl:port>
+    <wsdl:port name="HttpPort" binding="tns:HttpBinding">
+      <http:address location="https://example.test/http"/>
+    </wsdl:port>
+    <wsdl:port name="BrokenPort" binding="tns:MissingBinding">
+      <soap:address location="https://example.test/broken"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

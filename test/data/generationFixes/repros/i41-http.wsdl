@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<description xmlns="http://www.w3.org/ns/wsdl" targetNamespace="urn:acme" xmlns:tns="urn:acme"
+  xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:whttp="http://www.w3.org/ns/wsdl/http">
+  <types><xs:schema targetNamespace="urn:acme" elementFormDefault="qualified"><xs:element name="greet" type="xs:string"/></xs:schema></types>
+  <interface name="I"><operation name="ok"><input messageLabel="In" element="tns:greet"/><output messageLabel="Out" element="tns:greet"/></operation></interface>
+  <binding name="H" interface="tns:I" type="http://www.w3.org/ns/wsdl/http" whttp:methodDefault="GET"><operation ref="tns:nope" whttp:location="nope"/></binding>
+  <binding name="P" interface="tns:I" type="http://www.w3.org/ns/wsdl/http" whttp:methodDefault="POST"><operation ref="tns:nope" whttp:location="nope"/></binding>
+  <service name="s" interface="tns:I"><endpoint name="ep" binding="tns:H" address="https://x.test/a/"/><endpoint name="ep2" binding="tns:P" address="https://x.test/b/"/></service>
+</description>

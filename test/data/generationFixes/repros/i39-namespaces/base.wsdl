@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<description xmlns="http://www.w3.org/ns/wsdl" targetNamespace="urn:acme:base" xmlns:tns="urn:acme:base" xmlns:t="urn:acme:root">
+  <interface name="base">
+    <fault name="f" element="t:greeting"/>
+  </interface>
+</description>

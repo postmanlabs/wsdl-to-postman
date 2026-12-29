@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:d="urn:d" xmlns:tns="urn:root" targetNamespace="urn:root">
+  <documentation>Root <![CDATA[<root> & docs]]></documentation>
+  <import namespace="urn:d" location="defs.wsdl"/>
+  <binding name="B" type="d:PT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="Ping"><soap:operation soapAction="urn:d#Ping"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+  </binding>
+  <service name="S"><port name="P" binding="tns:B"><soap:address location="http://example.com/ping"/></port></service>
+</definitions>

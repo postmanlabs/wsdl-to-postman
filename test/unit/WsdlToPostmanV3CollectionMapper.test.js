@@ -177,8 +177,8 @@ describe('WsdlToPostmanV3CollectionMapper with requestType SOAP', function () {
     expect(upload.settings).to.deep.equal({ soapVersion: '1.1', attachmentMode: 'swa' });
     // image/* is not a sendable type, so it is left for the runtime to infer from the file.
     expect(upload.body.attachments).to.deep.equal([
-      { cid: 'photo', contentType: 'image/jpeg' },
-      { cid: 'thumbnail' }
+      { cid: 'photo=1@postman', contentType: 'image/jpeg' },
+      { cid: 'thumbnail=2@postman' }
     ]);
     expect(getPhoto.settings).to.deep.equal({ soapVersion: '1.1' });
     expect(getPhoto.body).to.not.have.property('attachments');
@@ -191,13 +191,15 @@ describe('WsdlToPostmanV3CollectionMapper with requestType SOAP', function () {
     expect(upload.body.content).to.not.include('UploadPhotoRequest');
   });
 
-  it('Should keep the message wrapper in the v2.1 output', function () {
+  it('Should put the body part straight in the envelope in the v2.1 output too', function () {
     new SchemaPack({
       type: 'string',
       data: fs.readFileSync('test/data/attachments/swaPhotoService.wsdl', 'utf8')
     }, {}).convert((error, result) => {
       expect(error).to.equal(null);
-      expect(result.output[0].data.item[0].request.body.raw).to.include('<UploadPhotoRequest');
+      expect(result.output[0].data.item[0].request.body.raw)
+        .to.match(/<soap:Body>\s*<tns:UploadPhoto xmlns:tns="http:\/\/example.com\/photos">/);
+      expect(result.output[0].data.item[0].request.body.raw).to.not.include('UploadPhotoRequest');
     });
   });
 

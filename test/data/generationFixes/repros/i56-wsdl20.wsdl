@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<description xmlns="http://www.w3.org/ns/wsdl" targetNamespace="urn:t" xmlns:tns="urn:t" xmlns:wsoap="http://www.w3.org/ns/wsdl/soap" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:wsp="http://www.w3.org/ns/ws-policy" xmlns:wsoma="http://schemas.xmlsoap.org/ws/2004/09/policy/optimizedmimeserialization">
+  <types><xs:schema targetNamespace="urn:t" elementFormDefault="qualified"><xs:element name="Upload" type="xs:base64Binary"/></xs:schema></types>
+  <interface name="I"><operation name="Upload" pattern="http://www.w3.org/ns/wsdl/in-only"><input element="tns:Upload"/></operation></interface>
+  <binding name="B" interface="tns:I" type="http://www.w3.org/ns/wsdl/soap" wsoap:version="1.2"><operation ref="tns:Upload" wsoap:action="urn:t#Upload"/></binding>
+  <service name="S" interface="tns:I">
+    <endpoint name="Plain" binding="tns:B" address="https://h.example.com/plain"/>
+    <endpoint name="Mtom" binding="tns:B" address="https://h.example.com/mtom"><wsp:Policy><wsoma:OptimizedMimeSerialization/></wsp:Policy></endpoint>
+  </service>
+</description>

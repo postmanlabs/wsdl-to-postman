@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<description xmlns="http://www.w3.org/ns/wsdl" targetNamespace="urn:t" xmlns:tns="urn:t" xmlns:wsoap="http://www.w3.org/ns/wsdl/soap" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <types><xs:schema targetNamespace="urn:t" elementFormDefault="qualified"><xs:element name="Ping" type="xs:string"/><xs:element name="PingResponse" type="xs:string"/></xs:schema></types>
+  <interface name="I"><operation name="Ping" pattern="http://www.w3.org/ns/wsdl/in-out"><input element="tns:Ping"/><output element="tns:PingResponse"/></operation></interface>
+  <binding name="HttpB" interface="tns:I" type="http://www.w3.org/ns/wsdl/soap" wsoap:version="1.2" wsoap:protocol="http://www.w3.org/2003/05/soap/bindings/HTTP/"><operation ref="tns:Ping" wsoap:action="urn:t#Ping"/></binding>
+  <binding name="JmsB" interface="tns:I" type="http://www.w3.org/ns/wsdl/soap" wsoap:version="1.2" wsoap:protocol="http://www.w3.org/2010/soapjms/"><operation ref="tns:Ping" wsoap:action="urn:t#Ping"/></binding>
+  <service name="S" interface="tns:I">
+    <endpoint name="HttpEndpoint" binding="tns:HttpB" address="https://h.example.com/ping"/>
+    <endpoint name="JmsEndpoint" binding="tns:JmsB" address="jms:jndi:PingQueue"/>
+    <endpoint name="PipeEndpoint" binding="tns:HttpB" address="net.pipe://localhost/ping"/>
+  </service>
+</description>

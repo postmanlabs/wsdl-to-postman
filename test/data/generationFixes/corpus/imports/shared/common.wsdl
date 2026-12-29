@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions name="Common"
+    targetNamespace="urn:acme:common"
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:c="urn:acme:common">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:acme:common" elementFormDefault="qualified">
+      <xsd:element name="item" type="c:Item"/>
+      <xsd:complexType name="Item">
+        <xsd:sequence><xsd:element name="sku" type="xsd:string"/></xsd:sequence>
+      </xsd:complexType>
+    </xsd:schema>
+  </wsdl:types>
+</wsdl:definitions>

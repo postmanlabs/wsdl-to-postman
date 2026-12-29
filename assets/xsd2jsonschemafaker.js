@@ -16445,8 +16445,9 @@
     // 3.4.15 negativeInteger: http://www.w3.org/TR/xmlschema11-2/#negativeInteger
     negativeInteger(node, jsonSchema, xsd) {
       jsonSchema.type = JSON_SCHEMA_TYPES.INTEGER;
-      jsonSchema.maximum = 0;
-      jsonSchema.exclusiveMinimum = true;
+      // [local patch] A draft-04 boolean exclusiveMinimum throws in a draft-07 schema file; negativeInteger is
+      // maxInclusive -1. See assets/PATCHES.md.
+      jsonSchema.maximum = -1;
       return true;
     }
   
@@ -17166,7 +17167,13 @@
       const typeAttr = XsdFile.getAttrValue(node, XsdAttributes.TYPE);
       // TODO: id, defaut, fixed, nillable, abstract, substitutionGroup, block, final
   
-      if (typeAttr !== undefined) {
+      if (typeAttr !== undefined && this.namespaceManager.isBuiltInType(typeAttr, xsd)) {
+        // [local patch] A copy of a built-in type has no URI, so element references to it would serialize as {}
+        // or fail to resolve. See assets/PATCHES.md.
+        this.workingJsonSchema = this.namespaceManager.getType(nameAttr, jsonSchema, jsonSchema, xsd);
+        jsonSchema.setSubSchema(nameAttr, this.workingJsonSchema);
+        this.namespaceManager.builtInTypeConverter[new Qname(typeAttr).getLocal()](null, this.workingJsonSchema, xsd);
+      } else if (typeAttr !== undefined) {
         var typeName = typeAttr;
         var refType = this.namespaceManager.getTypeReference(
           typeName,
@@ -20629,8 +20636,16 @@
     }
   
     resolveForwardReferences() {
+      // [local patch] One unresolvable reference stays a FORWARD_REFERENCE $ref and is recorded, instead of
+      // aborting the conversion of every schema. See assets/PATCHES.md.
+      this.unresolvedForwardReferences = [];
       this.forwardReferences.forEach(function (fRef, index, array) {
-        this.resolveForwardReference(fRef);
+        try {
+          this.resolveForwardReference(fRef);
+        } catch (error) {
+          this.unresolvedForwardReferences.push({ fullTypeName: fRef.fullTypeName, namespace: fRef.namespace,
+            filename: fRef.xsd && fRef.xsd.filename, message: error.message });
+        }
       }, this);
       this.dumpForwardReferences();
     }

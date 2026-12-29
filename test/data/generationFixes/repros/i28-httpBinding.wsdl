@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/"
+    xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:ex" targetNamespace="urn:ex">
+  <wsdl:types>
+    <xs:schema targetNamespace="urn:ex" elementFormDefault="qualified">
+      <xs:simpleType name="Dept"><xs:restriction base="xs:string"><xs:enumeration value="R&amp;D"/></xs:restriction></xs:simpleType>
+      <xs:element name="Find">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="dept" type="tns:Dept"/>
+            <xs:element name="pageSize" type="xs:int" default="25"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </wsdl:types>
+  <wsdl:message name="FindIn"><wsdl:part name="p" element="tns:Find"/></wsdl:message>
+  <wsdl:portType name="FindPT">
+    <wsdl:operation name="Find"><wsdl:input message="tns:FindIn"/><wsdl:output message="tns:FindIn"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="FindPostBinding" type="tns:FindPT">
+    <http:binding verb="POST"/>
+    <wsdl:operation name="Find">
+      <http:operation location="/Find"/>
+      <wsdl:input><mime:content type="text/xml"/></wsdl:input>
+      <wsdl:output><mime:mimeXml/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="FindGetBinding" type="tns:FindPT">
+    <http:binding verb="GET"/>
+    <wsdl:operation name="Find">
+      <http:operation location="/Find"/>
+      <wsdl:input><http:urlEncoded/></wsdl:input>
+      <wsdl:output><mime:mimeXml/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="FindService">
+    <wsdl:port name="FindPostPort" binding="tns:FindPostBinding"><http:address location="http://localhost/find"/></wsdl:port>
+    <wsdl:port name="FindGetPort" binding="tns:FindGetBinding"><http:address location="http://localhost/find"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

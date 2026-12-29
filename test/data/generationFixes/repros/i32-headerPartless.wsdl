@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:echo" targetNamespace="urn:echo" name="Echo">
+  <types>
+    <xsd:schema targetNamespace="urn:echo" elementFormDefault="qualified">
+      <xsd:element name="EchoRequest"><xsd:complexType><xsd:sequence><xsd:element name="text" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="EchoResponse"><xsd:complexType><xsd:sequence><xsd:element name="text" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="EchoError" type="xsd:string"/>
+      <xsd:element name="Trace" type="xsd:string"/>
+    </xsd:schema>
+  </types>
+  <message name="EchoIn"><part name="parameters" element="tns:EchoRequest"/></message>
+  <message name="EchoOut"><part name="parameters" element="tns:EchoResponse"/></message>
+  <message name="EchoFault"><part name="fault" element="tns:EchoError"/></message>
+  <message name="Hdr"><part name="h" element="tns:Trace"/></message>
+  <message name="Empty"/>
+  <portType name="EchoPortType">
+    <operation name="Echo"><input message="tns:EchoIn"/><output message="tns:EchoOut"/><fault name="Oops" message="tns:EchoFault"/></operation>
+  </portType>
+  <binding name="EchoBinding" type="tns:EchoPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="Echo"><soap:operation soapAction="urn:echo#Echo"/>
+      <input><soap:header message="tns:Hdr" part="h" use="literal"><soap:headerfault message="tns:Empty" use="literal"/></soap:header><soap:header message="tns:Empty" use="literal"/><soap:body use="literal"/></input><output><soap:body use="literal"/></output><fault name="Oops"><soap:fault name="Oops" use="literal"/></fault></operation>
+  </binding>
+  <service name="EchoService">
+    <port name="EchoPort" binding="tns:EchoBinding"><soap:address location="http://localhost:8080/echo"/></port>
+  </service>
+</definitions>

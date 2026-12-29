@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:n" targetNamespace="urn:n">
+  <wsdl:types><xsd:schema targetNamespace="urn:n" elementFormDefault="qualified">
+    <xsd:element name="Go"><xsd:complexType><xsd:sequence>
+      <xsd:element name="nonPositive" type="xsd:nonPositiveInteger"/>
+      <xsd:element name="belowMinusFive">
+        <xsd:simpleType><xsd:restriction base="xsd:int"><xsd:maxInclusive value="-5"/></xsd:restriction></xsd:simpleType>
+      </xsd:element>
+      <xsd:element name="belowTwo">
+        <xsd:simpleType><xsd:restriction base="xsd:int">
+          <xsd:minInclusive value="-10"/><xsd:maxInclusive value="1"/>
+        </xsd:restriction></xsd:simpleType>
+      </xsd:element>
+      <xsd:element name="atMostZero">
+        <xsd:simpleType><xsd:restriction base="xsd:int"><xsd:maxInclusive value="0"/></xsd:restriction></xsd:simpleType>
+      </xsd:element>
+      <xsd:element name="positive">
+        <xsd:simpleType><xsd:restriction base="xsd:int">
+          <xsd:minInclusive value="10"/><xsd:maxInclusive value="50"/>
+        </xsd:restriction></xsd:simpleType>
+      </xsd:element>
+    </xsd:sequence></xsd:complexType></xsd:element>
+  </xsd:schema></wsdl:types>
+  <wsdl:message name="GoIn"><wsdl:part name="p" element="tns:Go"/></wsdl:message>
+  <wsdl:portType name="PT"><wsdl:operation name="Go"><wsdl:input message="tns:GoIn"/></wsdl:operation></wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT"><soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Go"><soap:operation soapAction="urn:n#Go"/><wsdl:input><soap:body use="literal"/></wsdl:input></wsdl:operation></wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:B"><soap:address location="http://localhost/n"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

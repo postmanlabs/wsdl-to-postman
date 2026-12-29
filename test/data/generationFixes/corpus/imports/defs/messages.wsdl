@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions name="Messages"
+    targetNamespace="urn:acme:messages"
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:types="urn:acme:types"
+    xmlns:common="urn:acme:common">
+  <wsdl:import namespace="urn:acme:root" location="../root.wsdl"/>
+  <wsdl:import namespace="urn:acme:types" location="types.wsdl"/>
+  <wsdl:message name="DoRequest"><wsdl:part name="body" element="types:order"/></wsdl:message>
+  <wsdl:message name="DoResponse"><wsdl:part name="body" element="common:item"/></wsdl:message>
+</wsdl:definitions>

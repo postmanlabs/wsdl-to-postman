@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:ex" targetNamespace="urn:ex">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:ex" elementFormDefault="qualified">
+      <xsd:element name="GetOrder"><xsd:complexType><xsd:sequence><xsd:element name="id" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="GetOrderResponse"><xsd:complexType><xsd:sequence><xsd:element name="status" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="Auth"><xsd:complexType><xsd:sequence><xsd:element name="token" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="AuthError"><xsd:complexType><xsd:sequence><xsd:element name="reason" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="OrderFault"><xsd:complexType><xsd:sequence><xsd:element name="code" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="GetOrderIn"><wsdl:part name="body" element="tns:GetOrder"/></wsdl:message>
+  <wsdl:message name="GetOrderOut"><wsdl:part name="body" element="tns:GetOrderResponse"/></wsdl:message>
+  <wsdl:message name="AuthHeader"><wsdl:part name="auth" element="tns:Auth"/></wsdl:message>
+  <wsdl:message name="AuthErrorMsg"><wsdl:part name="error" element="tns:AuthError"/></wsdl:message>
+  <wsdl:message name="OrderFaultMsg"><wsdl:part name="fault" element="tns:OrderFault"/></wsdl:message>
+  <wsdl:portType name="OrderPT">
+    <wsdl:operation name="GetOrder">
+      <wsdl:input message="tns:GetOrderIn"/>
+      <wsdl:output message="tns:GetOrderOut"/>
+      <wsdl:fault name="OrderFault" message="tns:OrderFaultMsg"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="OrderBinding" type="tns:OrderPT">
+    <soap12:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="GetOrder">
+      <soap12:operation soapAction="urn:ex#GetOrder"/>
+      <wsdl:input>
+        <soap12:body use="literal"/>
+        <soap12:header message="tns:AuthHeader" part="auth" use="literal">
+          <soap12:headerfault message="tns:AuthErrorMsg" part="error" use="literal"/>
+        </soap12:header>
+      </wsdl:input>
+      <wsdl:output><soap12:body use="literal"/></wsdl:output>
+      <wsdl:fault name="OrderFault"><soap12:fault name="OrderFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="OrderService">
+    <wsdl:port name="OrderPort" binding="tns:OrderBinding"><soap12:address location="http://localhost/orders"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:ping" targetNamespace="urn:ping">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:ping" elementFormDefault="qualified">
+      <xsd:element name="Data"><xsd:complexType><xsd:sequence><xsd:element name="v" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="Empty"/>
+  <wsdl:message name="DataMsg"><wsdl:part name="d" element="tns:Data"/></wsdl:message>
+  <wsdl:portType name="PingPT">
+    <wsdl:operation name="DataOp"><wsdl:input message="tns:DataMsg"/><wsdl:output message="tns:DataMsg"/></wsdl:operation>
+    <wsdl:operation name="NoActionA"><wsdl:input message="tns:Empty"/><wsdl:output message="tns:Empty"/></wsdl:operation>
+    <wsdl:operation name="NoActionB"><wsdl:input message="tns:Empty"/><wsdl:output message="tns:Empty"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:portType name="OtherPT">
+    <wsdl:operation name="Other"><wsdl:input message="tns:Empty"/><wsdl:output message="tns:Empty"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:portType name="DataPT">
+    <wsdl:operation name="DataOnly"><wsdl:input message="tns:DataMsg"/><wsdl:output message="tns:DataMsg"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="PingBinding" type="tns:PingPT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="DataOp">
+      <soap:operation soapAction="urn:ping#DataOp"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="NoActionA">
+      <soap:operation soapAction=""/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="NoActionB">
+      <soap:operation/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="OtherBinding" type="tns:OtherPT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Other">
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="DataBinding" type="tns:DataPT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="DataOnly">
+      <soap:operation soapAction="urn:ping#DataOnly"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="PingService">
+    <wsdl:port name="PingPort" binding="tns:PingBinding"><soap:address location="http://localhost/ping"/></wsdl:port>
+    <wsdl:port name="OtherPort" binding="tns:OtherBinding"><soap:address location="http://localhost/other"/></wsdl:port>
+    <wsdl:port name="DataPort" binding="tns:DataBinding"><soap:address location="http://localhost/data"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

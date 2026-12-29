@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions targetNamespace="urn:ex" xmlns="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:tns="urn:ex">
+  <types>
+    <xsd:schema targetNamespace="urn:ex" elementFormDefault="qualified">
+      <xsd:element name="Order" type="OrderType"/>
+      <xsd:complexType name="OrderType"><xsd:sequence><xsd:element name="id" type="xsd:int"/></xsd:sequence></xsd:complexType>
+    </xsd:schema>
+  </types>
+  <message name="Req"><part name="parameters" element="tns:Order"/></message>
+  <portType name="PT"><operation name="PlaceOrder"><input message="tns:Req"/></operation></portType>
+  <binding name="B" type="tns:PT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="PlaceOrder"><soap:operation soapAction="urn:ex:PlaceOrder"/><input><soap:body use="literal"/></input></operation>
+  </binding>
+  <service name="S"><port name="P" binding="tns:B"><soap:address location="https://example.test/s"/></port></service>
+</definitions>

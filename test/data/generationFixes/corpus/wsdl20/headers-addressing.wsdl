@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original WSDL 2.0 fixture: SOAP 1.1 binding, wsoap:header and WS-Addressing. -->
+<description xmlns="http://www.w3.org/ns/wsdl"
+             targetNamespace="urn:acme:orders"
+             xmlns:tns="urn:acme:orders"
+             xmlns:wsoap="http://www.w3.org/ns/wsdl/soap"
+             xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl"
+             xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata"
+             xmlns:wsp="http://www.w3.org/ns/ws-policy"
+             xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd"
+             xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <types>
+    <xs:schema targetNamespace="urn:acme:orders" elementFormDefault="qualified">
+      <xs:element name="placeOrder" type="xs:string"/>
+      <xs:element name="orderAck" type="xs:string"/>
+      <xs:element name="authToken" type="xs:string"/>
+      <xs:element name="trace" type="xs:string"/>
+    </xs:schema>
+  </types>
+  <interface name="orderInterface">
+    <operation name="placeOrder" pattern="http://www.w3.org/ns/wsdl/in-out">
+      <input messageLabel="In" element="tns:placeOrder" wsam:Action="urn:acme:orders:place"/>
+      <output messageLabel="Out" element="tns:orderAck"/>
+    </operation>
+  </interface>
+  <binding name="orderSOAP11Binding" interface="tns:orderInterface"
+           type="http://www.w3.org/ns/wsdl/soap"
+           wsoap:version="1.1"
+           wsoap:protocol="http://www.w3.org/2006/01/soap11/bindings/HTTP/">
+    <wsaw:UsingAddressing wsdl:required="true" xmlns:wsdl="http://www.w3.org/ns/wsdl"/>
+    <operation ref="tns:placeOrder" wsoap:action="urn:acme:orders:placeOrder">
+      <input messageLabel="In">
+        <wsoap:header element="tns:authToken" required="true"/>
+        <wsoap:header element="tns:trace"/>
+        <wsoap:header element="tns:trace"/>
+      </input>
+    </operation>
+  </binding>
+  <service name="orderService" interface="tns:orderInterface">
+    <endpoint name="orderEndpoint" binding="tns:orderSOAP11Binding"
+              address="https://example.test/orders">
+      <wsp:Policy>
+        <wsam:Addressing><wsp:Policy/></wsam:Addressing>
+      </wsp:Policy>
+    </endpoint>
+  </service>
+</description>

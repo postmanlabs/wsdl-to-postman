@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<description xmlns="http://www.w3.org/ns/wsdl" targetNamespace="urn:acme" xmlns:tns="urn:acme"
+  xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:wsoap="http://www.w3.org/ns/wsdl/soap" xmlns:whttp="http://www.w3.org/ns/wsdl/http">
+  <types><xs:schema targetNamespace="urn:acme" elementFormDefault="qualified">
+    <xs:element name="greet" type="xs:string"/><xs:element name="greeting" type="xs:string"/><xs:element name="auth" type="xs:string"/><xs:element name="err" type="xs:string"/></xs:schema></types>
+<interface name="I" extends="tns:I tns:I"><operation name="greet"><input messageLabel="In" element="tns:greet"/><output messageLabel="Out" element="tns:greeting"/></operation><operation name="other"><input messageLabel="In" element="tns:auth"/></operation></interface>
+<binding name="B" interface="tns:I" type="http://www.w3.org/ns/wsdl/soap" wsoap:version="1.1" wsoap:protocol="http://www.w3.org/2006/01/soap11/bindings/HTTP/"><operation ref="tns:other" wsoap:action="urn:o1"/><operation ref="tns:other" wsoap:action="urn:o2"/></binding>
+<service name="s" interface="tns:I"><endpoint name="ep" binding="tns:B" address="https://x.test/a"/></service>
+</description>

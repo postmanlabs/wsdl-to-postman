@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:ex" targetNamespace="urn:ex">
+  <types>
+    <xs:schema targetNamespace="urn:ex" elementFormDefault="qualified">
+      <xs:element name="currency" type="xs:string" default="EUR"/>
+      <xs:element name="locale" type="xs:string"/>
+      <xs:element name="Search">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element ref="tns:currency" default="USD"/>
+            <xs:element ref="tns:locale" fixed="en-GB"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </types>
+  <message name="SearchIn"><part name="p" element="tns:Search"/></message>
+  <portType name="PT"><operation name="Search"><input message="tns:SearchIn"/><output message="tns:SearchIn"/></operation></portType>
+  <binding name="B" type="tns:PT">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+    <operation name="Search"><soap:operation soapAction="urn:ex#Search"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+  </binding>
+  <service name="S"><port name="P" binding="tns:B"><soap:address location="http://example.com/search"/></port></service>
+</definitions>

@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:xmime="http://www.w3.org/2005/05/xmlmime"
+    xmlns:tns="http://example.com/documents"
+    targetNamespace="http://example.com/documents"
+    name="DocumentService">
+
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://example.com/documents" elementFormDefault="qualified">
+      <xsd:import namespace="http://www.w3.org/2005/05/xmlmime" schemaLocation="http://www.w3.org/2005/05/xmlmime"/>
+      <xsd:element name="DocumentMetadata">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="fileName" type="xsd:string"/>
+            <xsd:element name="contentType" type="xsd:string"/>
+            <xsd:element name="description" type="xsd:string" minOccurs="0"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="DocumentId">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="id" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="UploadResult">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="id" type="xsd:string"/>
+            <xsd:element name="size" type="xsd:long"/>
+            <xsd:element name="status" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="UploadDocumentMtomRequest">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="fileName" type="xsd:string"/>
+            <xsd:element name="content" type="xsd:base64Binary"
+                xmime:expectedContentTypes="application/octet-stream"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+
+  <wsdl:message name="UploadDocumentInput">
+    <wsdl:part name="metadata" element="tns:DocumentMetadata"/>
+    <wsdl:part name="attachment" type="xsd:base64Binary"/>
+  </wsdl:message>
+  <wsdl:message name="UploadDocumentOutput">
+    <wsdl:part name="result" element="tns:UploadResult"/>
+  </wsdl:message>
+  <wsdl:message name="DownloadDocumentInput">
+    <wsdl:part name="request" element="tns:DocumentId"/>
+  </wsdl:message>
+  <wsdl:message name="DownloadDocumentOutput">
+    <wsdl:part name="metadata" element="tns:DocumentMetadata"/>
+    <wsdl:part name="attachment" type="xsd:base64Binary"/>
+  </wsdl:message>
+  <wsdl:message name="UploadDocumentMtomInput">
+    <wsdl:part name="parameters" element="tns:UploadDocumentMtomRequest"/>
+  </wsdl:message>
+  <wsdl:message name="UploadDocumentMtomOutput">
+    <wsdl:part name="result" element="tns:UploadResult"/>
+  </wsdl:message>
+
+  <wsdl:portType name="DocumentPortTypes">
+    <wsdl:operation name="UploadDocuments" parameterOrder="metadata attachment">
+      <wsdl:input message="tns:UploadDocumentInput"/>
+      <wsdl:output message="tns:UploadDocumentOutput"/>
+    </wsdl:operation>
+    <wsdl:operation name="DownloadDocument">
+      <wsdl:input message="tns:DownloadDocumentInput"/>
+      <wsdl:output message="tns:DownloadDocumentOutput"/>
+    </wsdl:operation>
+    <wsdl:operation name="UploadDocumentMtom">
+      <wsdl:input message="tns:UploadDocumentMtomInput"/>
+      <wsdl:output message="tns:UploadDocumentMtomOutput"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="DocumentSoapBinding" type="tns:DocumentPortTypes">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="UploadDocument">
+      <soap:operation soapAction="http://example.com/documents/UploadDocument"/>
+      <wsdl:input>
+        <mime:multipartRelated>
+          <mime:part>
+            <soap:body parts="metadata" use="literal"/>
+          </mime:part>
+          <mime:part>
+            <mime:content part="attachment" type="application/octet-stream"/>
+          </mime:part>
+        </mime:multipartRelated>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="DownloadDocument">
+      <soap:operation soapAction="http://example.com/documents/DownloadDocument"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <mime:multipartRelated>
+          <mime:part>
+            <soap:body parts="metadata" use="literal"/>
+          </mime:part>
+          <mime:part>
+            <mime:content part="attachment" type="application/octet-stream"/>
+          </mime:part>
+        </mime:multipartRelated>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="UploadDocumentMtom">
+      <soap:operation soapAction="http://example.com/documents/UploadDocumentMtom"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="DocumentService">
+    <wsdl:port name="DocumentPort" binding="tns:DocumentSoapBinding">
+      <soap:address location="http://localhost:8080/documents"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

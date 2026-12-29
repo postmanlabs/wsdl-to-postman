@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:t" targetNamespace="urn:t">
+  <types>
+    <xs:schema targetNamespace="urn:t" elementFormDefault="qualified">
+      <xs:element name="Ping" type="tns:Kind"/>
+      <xs:simpleType name="Kind">
+        <xs:annotation><xs:appinfo><![CDATA[<meta a="1"/> & more]]></xs:appinfo></xs:annotation>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="A&amp;B"><xs:annotation><xs:documentation><![CDATA[A & B <first>]]></xs:documentation></xs:annotation></xs:enumeration>
+          <xs:enumeration value="C"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:schema>
+  </types>
+  <message name="PingIn"><part name="p" element="tns:Ping"/></message>
+  <portType name="PT"><operation name="Ping"><input message="tns:PingIn"/><output message="tns:PingIn"/></operation></portType>
+  <binding name="B" type="tns:PT">
+    <x:note xmlns:x="urn:x"><![CDATA[<ext> & ext]]></x:note>
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+    <operation name="Ping"><soap:operation soapAction="urn:t#Ping"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+  </binding>
+  <service name="S"><port name="P" binding="tns:B"><soap:address location="http://example.com/ping"/></port></service>
+</definitions>

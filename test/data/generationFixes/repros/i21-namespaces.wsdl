@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:svc" targetNamespace="urn:svc">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:svc" elementFormDefault="qualified">
+      <xsd:element name="Notice" type="xsd:string"/>
+      <xsd:element name="Problem">
+        <xsd:complexType><xsd:sequence><xsd:element name="code" type="xsd:int"/></xsd:sequence></xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="EchoIn"><wsdl:part name="text" type="xsd:string"/></wsdl:message>
+  <wsdl:message name="EchoOut"><wsdl:part name="return" type="xsd:string"/></wsdl:message>
+  <wsdl:message name="EchoFault"><wsdl:part name="problem" element="tns:Problem"/></wsdl:message>
+  <wsdl:message name="NotifyIn"><wsdl:part name="notice" element="tns:Notice"/></wsdl:message>
+  <wsdl:portType name="PT">
+    <wsdl:operation name="Echo">
+      <wsdl:input message="tns:EchoIn"/><wsdl:output message="tns:EchoOut"/><wsdl:fault name="EchoFault" message="tns:EchoFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="Notify"><wsdl:input message="tns:NotifyIn"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap12:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Echo">
+      <soap12:operation soapAction="urn:svc#Echo" style="rpc"/>
+      <wsdl:input><soap12:body use="encoded" namespace="urn:svc:echo"/></wsdl:input>
+      <wsdl:output><soap12:body use="encoded" namespace="urn:svc:echoResponse"/></wsdl:output>
+      <wsdl:fault name="EchoFault"><soap12:fault name="EchoFault" use="encoded"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="Notify">
+      <soap12:operation soapAction="urn:svc#Notify"/>
+      <wsdl:input><soap12:body use="encoded" encodingStyle="http://www.w3.org/2003/05/soap-encoding"/></wsdl:input>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:B"><soap12:address location="http://h/p"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

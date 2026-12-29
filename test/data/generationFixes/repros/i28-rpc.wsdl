@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:ex" targetNamespace="urn:ex">
+  <types>
+    <xs:schema targetNamespace="urn:ex">
+      <xs:complexType name="QuoteRequest">
+        <xs:sequence>
+          <xs:element name="symbol" type="xs:string"/>
+          <xs:element name="currency" type="xs:string" default="EUR"/>
+          <xs:element name="market" type="xs:string" fixed="R&amp;D"/>
+        </xs:sequence>
+      </xs:complexType>
+    </xs:schema>
+  </types>
+  <message name="QuoteIn"><part name="request" type="tns:QuoteRequest"/><part name="count" type="xs:int"/></message>
+  <message name="QuoteOut"><part name="price" type="xs:double"/></message>
+  <portType name="PT">
+    <operation name="QuoteLiteral"><input message="tns:QuoteIn"/><output message="tns:QuoteOut"/></operation>
+    <operation name="QuoteEncoded"><input message="tns:QuoteIn"/><output message="tns:QuoteOut"/></operation>
+  </portType>
+  <binding name="B" type="tns:PT">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="rpc"/>
+    <operation name="QuoteLiteral">
+      <soap:operation soapAction="urn:ex#QuoteLiteral"/>
+      <input><soap:body use="literal" namespace="urn:ex"/></input>
+      <output><soap:body use="literal" namespace="urn:ex"/></output>
+    </operation>
+    <operation name="QuoteEncoded">
+      <soap:operation soapAction="urn:ex#QuoteEncoded"/>
+      <input><soap:body use="encoded" namespace="urn:ex" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></input>
+      <output><soap:body use="encoded" namespace="urn:ex" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></output>
+    </operation>
+  </binding>
+  <service name="S"><port name="P" binding="tns:B"><soap:address location="http://example.com/quote"/></port></service>
+</definitions>

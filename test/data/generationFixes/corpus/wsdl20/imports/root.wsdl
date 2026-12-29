@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original WSDL 2.0 fixture: import, include and a types-level xs:import. -->
+<description xmlns="http://www.w3.org/ns/wsdl"
+             targetNamespace="urn:acme:root"
+             xmlns:tns="urn:acme:root"
+             xmlns:iface="urn:acme:iface"
+             xmlns:wsoap="http://www.w3.org/ns/wsdl/soap">
+  <import namespace="urn:acme:iface" location="interface.wsdl"/>
+  <include location="types-include.wsdl"/>
+  <types>
+    <xs:import xmlns:xs="http://www.w3.org/2001/XMLSchema" namespace="urn:acme:external" schemaLocation="external.xsd"/>
+  </types>
+  <binding name="rootBinding" interface="iface:greeter"
+           type="http://www.w3.org/ns/wsdl/soap"
+           wsoap:protocol="http://www.w3.org/2003/05/soap/bindings/HTTP/"/>
+  <service name="rootService" interface="iface:greeter">
+    <endpoint name="rootEndpoint" binding="tns:rootBinding" address="https://example.test/greet"/>
+  </service>
+</description>

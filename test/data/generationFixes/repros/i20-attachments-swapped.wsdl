@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:tns="urn:a" targetNamespace="urn:a">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:a" elementFormDefault="qualified">
+      <xsd:element name="Meta"><xsd:complexType><xsd:sequence><xsd:element name="title" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="Doc" type="xsd:string"/>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="UploadMsg"><wsdl:part name="Meta" element="tns:Meta"/><wsdl:part name="Doc" element="tns:Doc"/></wsdl:message>
+  <wsdl:portType name="PT">
+    <wsdl:operation name="Upload"><wsdl:input message="tns:UploadMsg"/></wsdl:operation>
+    <wsdl:operation name="UploadInline"><wsdl:input message="tns:UploadMsg"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="UploadInline">
+      <soap:operation soapAction="urn:a#UploadInline"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+    </wsdl:operation>
+    <wsdl:operation name="Upload">
+      <soap:operation soapAction="urn:a#Upload"/>
+      <wsdl:input>
+        <mime:multipartRelated>
+          <mime:part><soap:body parts="Meta" use="literal"/></mime:part>
+          <mime:part><mime:content part="Doc" type="application/pdf"/></mime:part>
+        </mime:multipartRelated>
+      </wsdl:input>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:B"><soap:address location="http://localhost/a"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

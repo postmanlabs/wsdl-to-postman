@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/"
+    xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:tns="urn:ping" targetNamespace="urn:ping">
+  <wsdl:message name="PingIn"/>
+  <wsdl:message name="PingOut"/>
+  <wsdl:portType name="PingPT">
+    <wsdl:operation name="PingPost"><wsdl:input message="tns:PingIn"/><wsdl:output message="tns:PingOut"/></wsdl:operation>
+    <wsdl:operation name="PingGet"><wsdl:input message="tns:PingIn"/><wsdl:output message="tns:PingOut"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="PingPostBinding" type="tns:PingPT">
+    <http:binding verb="POST"/>
+    <wsdl:operation name="PingPost">
+      <http:operation location="/PingPost"/>
+      <wsdl:input><mime:content type="text/xml"/></wsdl:input>
+      <wsdl:output><mime:mimeXml/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="PingGet">
+      <http:operation location="/PingGet"/>
+      <wsdl:input><mime:content type="text/xml"/></wsdl:input>
+      <wsdl:output><mime:mimeXml/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="PingGetBinding" type="tns:PingPT">
+    <http:binding verb="GET"/>
+    <wsdl:operation name="PingPost">
+      <http:operation location="/PingPost"/>
+      <wsdl:input><http:urlEncoded/></wsdl:input>
+      <wsdl:output><mime:mimeXml/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="PingGet">
+      <http:operation location="/PingGet"/>
+      <wsdl:input><http:urlEncoded/></wsdl:input>
+      <wsdl:output><mime:mimeXml/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="PingService">
+    <wsdl:port name="PingPostPort" binding="tns:PingPostBinding"><http:address location="http://localhost/ping"/></wsdl:port>
+    <wsdl:port name="PingGetPort" binding="tns:PingGetBinding"><http:address location="http://localhost/ping"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

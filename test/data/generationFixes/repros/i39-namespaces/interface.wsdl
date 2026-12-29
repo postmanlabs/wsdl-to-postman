@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<description xmlns="http://www.w3.org/ns/wsdl" targetNamespace="urn:acme:iface" xmlns:tns="urn:acme:iface"
+             xmlns:b="urn:acme:base" xmlns:x="urn:other" xmlns:t="urn:acme:root">
+  <import namespace="urn:acme:base" location="base.wsdl"/>
+  <interface name="greeter" extends="b:base">
+    <fault name="f" element="t:greet"/>
+    <operation name="greet" pattern="http://www.w3.org/ns/wsdl/in-out">
+      <input messageLabel="In" element="t:greet"/>
+      <output messageLabel="Out" element="t:greeting"/>
+      <outfault ref="b:f" messageLabel="Out"/>
+      <outfault ref="tns:f" messageLabel="Out"/>
+      <outfault ref="x:f" messageLabel="Out"/>
+    </operation>
+  </interface>
+</description>

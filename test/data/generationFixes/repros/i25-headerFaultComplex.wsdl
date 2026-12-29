@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:ex" xmlns:typ="urn:typ" targetNamespace="urn:ex">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:ex" elementFormDefault="qualified">
+      <xsd:element name="Req" type="xsd:string"/><xsd:element name="Res" type="xsd:string"/>
+      <xsd:complexType name="Ctx"><xsd:sequence><xsd:element name="user" type="xsd:string"/><xsd:element name="n" type="xsd:int"/></xsd:sequence></xsd:complexType>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="In"><wsdl:part name="body" element="tns:Req"/></wsdl:message>
+  <wsdl:message name="Out"><wsdl:part name="body" element="tns:Res"/></wsdl:message>
+  <wsdl:message name="F"><wsdl:part name="ctx" type="tns:Ctx"/></wsdl:message>
+  <wsdl:message name="H"><wsdl:part name="h" type="xsd:string"/></wsdl:message>
+  <wsdl:portType name="PT"><wsdl:operation name="Op"><wsdl:input message="tns:In"/><wsdl:output message="tns:Out"/></wsdl:operation></wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Op"><soap:operation soapAction="a"/>
+      <wsdl:input><soap:body use="literal"/><soap:header message="tns:H" part="h" use="literal"><soap:headerfault message="tns:F" part="ctx" use="literal"/></soap:header></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:B"><soap:address location="http://localhost/x"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

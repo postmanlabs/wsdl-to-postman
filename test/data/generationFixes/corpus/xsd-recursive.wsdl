@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions name="Recursive"
+    targetNamespace="urn:acme:recursive-svc"
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:r="urn:acme:recursive"
+    xmlns:ext="urn:acme:elsewhere"
+    xmlns:tns="urn:acme:recursive-svc">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:acme:recursive" elementFormDefault="qualified">
+      <xsd:import namespace="urn:acme:elsewhere" schemaLocation="elsewhere.xsd"/>
+
+      <xsd:complexType name="Node">
+        <xsd:sequence>
+          <xsd:element name="value" type="xsd:string"/>
+          <xsd:element name="child" type="r:Node" minOccurs="0" maxOccurs="unbounded"/>
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="A">
+        <xsd:sequence><xsd:element name="b" type="r:B" minOccurs="0"/></xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="B">
+        <xsd:sequence><xsd:element name="a" type="r:A" minOccurs="0"/></xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="TreeNode">
+        <xsd:complexContent>
+          <xsd:extension base="r:Node">
+            <xsd:sequence>
+              <xsd:element name="kid" type="r:TreeNode" minOccurs="0"/>
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+
+      <xsd:group name="Rec">
+        <xsd:sequence>
+          <xsd:element name="leaf" type="xsd:string"/>
+          <xsd:element name="again" type="r:GroupHolder" minOccurs="0"/>
+        </xsd:sequence>
+      </xsd:group>
+      <xsd:complexType name="GroupHolder">
+        <xsd:group ref="r:Rec"/>
+      </xsd:complexType>
+
+      <xsd:element name="node" type="r:Node"/>
+      <xsd:element name="a" type="r:A"/>
+      <xsd:element name="tree" type="r:TreeNode"/>
+      <xsd:element name="grouped" type="r:GroupHolder"/>
+      <xsd:element name="anon">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="label" type="xsd:string"/>
+            <xsd:element ref="r:anon" minOccurs="0"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="external" type="ext:Thing"/>
+
+      <!-- Invalid but well-formed -->
+      <xsd:complexType name="X">
+        <xsd:complexContent><xsd:extension base="r:Y"/></xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="Y">
+        <xsd:complexContent><xsd:extension base="r:X"/></xsd:complexContent>
+      </xsd:complexType>
+      <xsd:group name="G1"><xsd:sequence><xsd:group ref="r:G2"/></xsd:sequence></xsd:group>
+      <xsd:group name="G2"><xsd:sequence><xsd:group ref="r:G1"/></xsd:sequence></xsd:group>
+      <xsd:attributeGroup name="AG1"><xsd:attributeGroup ref="r:AG2"/></xsd:attributeGroup>
+      <xsd:attributeGroup name="AG2"><xsd:attributeGroup ref="r:AG1"/></xsd:attributeGroup>
+      <xsd:element name="s1" substitutionGroup="r:s2" type="xsd:string"/>
+      <xsd:element name="s2" substitutionGroup="r:s1" type="xsd:string"/>
+      <xsd:element name="cyclic" type="r:X"/>
+      <xsd:element name="cyclicGroup">
+        <xsd:complexType><xsd:group ref="r:G1"/></xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="NodeMessage"><wsdl:part name="body" element="r:node"/></wsdl:message>
+  <wsdl:message name="ExternalMessage"><wsdl:part name="body" element="ext:thing"/></wsdl:message>
+</wsdl:definitions>

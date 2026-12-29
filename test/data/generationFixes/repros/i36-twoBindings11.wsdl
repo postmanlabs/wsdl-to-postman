@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:tns="urn:svc" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:svc">
+  <types><xs:schema targetNamespace="urn:svc" elementFormDefault="qualified"><xs:element name="Foo" type="xs:string"/><xs:element name="Bar" type="xs:string"/><xs:element name="R" type="xs:string"/></xs:schema></types>
+  <message name="i"><part name="p" element="tns:Foo"/></message>
+  <message name="j"><part name="p" element="tns:Bar"/></message>
+  <message name="o"><part name="p" element="tns:R"/></message>
+  <portType name="PT"><operation name="Op"><input message="tns:i"/><output message="tns:o"/></operation></portType>
+  <portType name="PT2"><operation name="Other"><input message="tns:i"/><output message="tns:o"/></operation></portType>
+  <binding name="B1" type="tns:PT"><soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+    <operation name="Op"><soap:operation soapAction=""/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation></binding>
+  <binding name="B2" type="tns:PT2"><soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+    <operation name="Other"><soap:operation soapAction=""/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation></binding>
+  <service name="S"><port name="P1" binding="tns:B1"><soap:address location="http://x.test/one"/></port>
+  <port name="P2" binding="tns:B2"><soap:address location="http://x.test/two"/></port></service>
+</definitions>

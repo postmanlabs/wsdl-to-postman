@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/"
+    xmlns:tns="urn:ex" targetNamespace="urn:ex">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:ex">
+      <xsd:import namespace="http://schemas.xmlsoap.org/soap/encoding/"/>
+      <xsd:complexType name="ArrayOfString">
+        <xsd:complexContent>
+          <xsd:restriction base="soapenc:Array">
+            <xsd:attribute ref="soapenc:arrayType" wsdl:arrayType="xsd:string[]"/>
+          </xsd:restriction>
+        </xsd:complexContent>
+      </xsd:complexType>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="TagItemRequest">
+    <wsdl:part name="itemId" type="xsd:int"/>
+    <wsdl:part name="tags" type="tns:ArrayOfString"/>
+  </wsdl:message>
+  <wsdl:message name="TagItemResponse"><wsdl:part name="return" type="xsd:boolean"/></wsdl:message>
+  <wsdl:portType name="TagPT">
+    <wsdl:operation name="TagItem">
+      <wsdl:input message="tns:TagItemRequest"/>
+      <wsdl:output message="tns:TagItemResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="TagBinding" type="tns:TagPT">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="TagItem">
+      <soap:operation soapAction="urn:ex#TagItem"/>
+      <wsdl:input><soap:body use="encoded" namespace="urn:ex:rpc" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></wsdl:input>
+      <wsdl:output><soap:body use="encoded" namespace="urn:ex:rpc" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="TagService">
+    <wsdl:port name="TagPort" binding="tns:TagBinding"><soap:address location="http://localhost/tags"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

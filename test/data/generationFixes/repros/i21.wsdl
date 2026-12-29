@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:calc" targetNamespace="urn:calc">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:calc">
+      <xsd:complexType name="Point">
+        <xsd:sequence><xsd:element name="x" type="xsd:int"/><xsd:element name="y" type="xsd:int"/></xsd:sequence>
+      </xsd:complexType>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="AddIn"><wsdl:part name="a" type="xsd:int"/><wsdl:part name="b" type="xsd:int"/></wsdl:message>
+  <wsdl:message name="AddOut"><wsdl:part name="sum" type="xsd:int"/></wsdl:message>
+  <wsdl:message name="MoveIn"><wsdl:part name="from" type="tns:Point"/></wsdl:message>
+  <wsdl:message name="MoveOut"><wsdl:part name="to" type="tns:Point"/></wsdl:message>
+  <wsdl:portType name="CalcPT">
+    <wsdl:operation name="Add"><wsdl:input message="tns:AddIn"/><wsdl:output message="tns:AddOut"/></wsdl:operation>
+    <wsdl:operation name="Move"><wsdl:input message="tns:MoveIn"/><wsdl:output message="tns:MoveOut"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="CalcBinding" type="tns:CalcPT">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Add">
+      <soap:operation soapAction="urn:calc#Add"/>
+      <wsdl:input><soap:body use="literal" namespace="urn:calc:rpc"/></wsdl:input>
+      <wsdl:output><soap:body use="literal" namespace="urn:calc:rpc"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="Move">
+      <soap:operation soapAction="urn:calc#Move"/>
+      <wsdl:input><soap:body use="literal" namespace="urn:calc:rpc"/></wsdl:input>
+      <wsdl:output><soap:body use="literal" namespace="urn:calc:rpc"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="CalcService">
+    <wsdl:port name="CalcPort" binding="tns:CalcBinding"><soap:address location="http://localhost/calc"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

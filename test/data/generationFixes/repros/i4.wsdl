@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:o" targetNamespace="urn:o">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:o" elementFormDefault="qualified">
+      <xsd:complexType name="Pairs">
+        <xsd:sequence maxOccurs="unbounded">
+          <xsd:element name="key" type="xsd:string"/>
+          <xsd:element name="value" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:element name="SetPairs" type="tns:Pairs"/>
+      <xsd:element name="Ping">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="id" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="SetPairsIn"><wsdl:part name="p" element="tns:SetPairs"/></wsdl:message>
+  <wsdl:message name="PingIn"><wsdl:part name="p" element="tns:Ping"/></wsdl:message>
+  <wsdl:portType name="PT">
+    <wsdl:operation name="SetPairs"><wsdl:input message="tns:SetPairsIn"/></wsdl:operation>
+    <wsdl:operation name="Ping"><wsdl:input message="tns:PingIn"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="SetPairs"><soap:operation soapAction="urn:o/SetPairs"/><wsdl:input><soap:body use="literal"/></wsdl:input></wsdl:operation>
+    <wsdl:operation name="Ping"><soap:operation soapAction="urn:o/Ping"/><wsdl:input><soap:body use="literal"/></wsdl:input></wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S">
+    <wsdl:port name="P" binding="tns:B"><soap:address location="http://h/p"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

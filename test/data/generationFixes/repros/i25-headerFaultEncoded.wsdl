@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:enc" targetNamespace="urn:enc">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:enc">
+      <xsd:complexType name="ErrorInfo">
+        <xsd:sequence>
+          <xsd:element name="code" type="xsd:int"/>
+          <xsd:element name="text" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="QuoteIn">
+    <wsdl:part name="symbol" type="xsd:string"/>
+    <wsdl:part name="trace" type="xsd:string"/>
+  </wsdl:message>
+  <wsdl:message name="QuoteOut">
+    <wsdl:part name="price" type="xsd:float"/>
+    <wsdl:part name="session" type="xsd:string"/>
+  </wsdl:message>
+  <wsdl:message name="TraceFault"><wsdl:part name="reason" type="xsd:string"/></wsdl:message>
+  <wsdl:message name="SessionFault"><wsdl:part name="info" type="tns:ErrorInfo"/></wsdl:message>
+  <wsdl:portType name="QuotePT">
+    <wsdl:operation name="Quote"><wsdl:input message="tns:QuoteIn"/><wsdl:output message="tns:QuoteOut"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="QuoteBinding" type="tns:QuotePT">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Quote">
+      <soap:operation soapAction="urn:enc#Quote"/>
+      <wsdl:input>
+        <soap:body use="encoded" namespace="urn:rpc" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+        <soap:header message="tns:QuoteIn" part="trace" use="encoded" namespace="urn:hdr" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
+          <soap:headerfault message="tns:TraceFault" part="reason" use="encoded" namespace="urn:hf" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+        </soap:header>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="encoded" namespace="urn:rpc" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+        <soap:header message="tns:QuoteOut" part="session" use="encoded" namespace="urn:hdr" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
+          <soap:headerfault message="tns:SessionFault" part="info" use="encoded" namespace="urn:hf" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+        </soap:header>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="QuoteService">
+    <wsdl:port name="QuotePort" binding="tns:QuoteBinding"><soap:address location="http://localhost/quote"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

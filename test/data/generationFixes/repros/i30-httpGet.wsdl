@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:echo" targetNamespace="urn:echo" name="Echo">
+  <message name="EchoIn"><part name="text" type="xsd:string"/></message>
+  <message name="EchoOut"><part name="Body" type="xsd:string"/></message>
+  <portType name="EchoPortType">
+    <operation name="Echo"><input message="tns:EchoIn"/><output message="tns:EchoOut"/></operation>
+  </portType>
+  <binding name="EchoHttpBinding" type="tns:EchoPortTypeX">
+    <http:binding verb="GET"/>
+    <operation name="Echo"><http:operation location="/echo"/>
+      <input><http:urlEncoded/></input><output><mime:content type="text/xml"/></output></operation>
+  </binding>
+  <service name="EchoService">
+    <port name="EchoPort" binding="tns:EchoHttpBinding"><http:address location="http://localhost:8080"/></port>
+  </service>
+</definitions>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<description xmlns="http://www.w3.org/ns/wsdl"
+             targetNamespace="urn:acme:iface"
+             xmlns:tns="urn:acme:iface"
+             xmlns:t="urn:acme:root">
+  <interface name="greeter">
+    <operation name="greet" pattern="http://www.w3.org/ns/wsdl/in-out">
+      <input messageLabel="In" element="t:greet"/>
+      <output messageLabel="Out" element="t:greeting"/>
+    </operation>
+  </interface>
+</description>

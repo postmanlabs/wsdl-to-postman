@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<description xmlns="http://www.w3.org/ns/wsdl" targetNamespace="urn:acme" xmlns:tns="urn:acme"
+  xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:wsoap="http://www.w3.org/ns/wsdl/soap">
+  <types><xs:schema targetNamespace="urn:acme" elementFormDefault="qualified">
+    <xs:element name="greet" type="xs:string"/><xs:element name="greeting" type="xs:string"/>
+    <xs:element name="greetError" type="xs:string"/></xs:schema></types>
+  <interface name="greeter">
+    <fault name="greetFault" element="tns:greetError"/>
+    <operation name="greet" pattern="http://www.w3.org/ns/wsdl/in-out">
+      <input messageLabel="In" element="tns:greet"/><output messageLabel="Out" element="tns:greeting"/>
+      <outfault ref="tns:greetFault" messageLabel="Out"/>
+    </operation>
+  </interface>
+  <binding name="greeterSoap" interface="tns:greeter" type="http://www.w3.org/ns/wsdl/soap"
+           wsoap:version="1.2" wsoap:protocol="http://www.w3.org/2006/01/soap11/bindings/HTTP/">
+    <operation ref="tns:greet" wsoap:action="urn:acme:greet"/>
+  </binding>
+  <service name="greeterService" interface="tns:greeter">
+    <endpoint name="ep" binding="tns:greeterSoap" address="https://example.test/greet"/>
+  </service>
+</description>

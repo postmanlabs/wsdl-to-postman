@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<description xmlns="http://www.w3.org/ns/wsdl" targetNamespace="urn:acme" xmlns:tns="urn:acme"
+  xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:wsoap="http://www.w3.org/ns/wsdl/soap">
+  <types><xs:schema targetNamespace="urn:acme" elementFormDefault="qualified">
+    <xs:element name="greet" type="xs:string"/><xs:element name="greeting" type="xs:string"/>
+    <xs:element name="status" type="xs:int"/><xs:element name="statusReply" type="xs:string"/></xs:schema></types>
+  <interface name="greeter">
+    <operation name="greet" pattern="http://www.w3.org/ns/wsdl/in-out">
+      <input messageLabel="In" element="tns:greet"/><output messageLabel="Out" element="tns:greeting"/>
+    </operation>
+  </interface>
+  <interface name="monitor">
+    <operation name="status" pattern="http://www.w3.org/ns/wsdl/in-out">
+      <input messageLabel="In" element="tns:status"/><output messageLabel="Out" element="tns:statusReply"/>
+    </operation>
+  </interface>
+  <binding name="anySoap" type="http://www.w3.org/ns/wsdl/soap"
+           wsoap:protocol="http://www.w3.org/2003/05/soap/bindings/HTTP/"/>
+  <service name="greeterService" interface="tns:greeter">
+    <endpoint name="greeterEp" binding="tns:anySoap" address="https://one.example.test/soap"/>
+  </service>
+  <service name="monitorService" interface="tns:monitor">
+    <endpoint name="monitorEp" binding="tns:anySoap" address="https://one.example.test/soap"/>
+  </service>
+  <service name="greeterMirror" interface="tns:greeter">
+    <endpoint name="mirrorEp" binding="tns:anySoap" address="https://one.example.test/soap"/>
+  </service>
+</description>

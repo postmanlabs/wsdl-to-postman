@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:tns="urn:files" targetNamespace="urn:files">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:files" elementFormDefault="qualified">
+      <xsd:element name="Store"><xsd:complexType><xsd:sequence><xsd:element name="name" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="Blob" type="xsd:base64Binary"/>
+      <xsd:element name="Stored"><xsd:complexType><xsd:sequence><xsd:element name="id" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="Preview" type="xsd:base64Binary"/>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="StoreIn">
+    <wsdl:part name="request" element="tns:Store"/>
+    <wsdl:part name="file" element="tns:Blob"/>
+    <wsdl:part name="sig" type="xsd:base64Binary"/>
+  </wsdl:message>
+  <wsdl:message name="StoreOut">
+    <wsdl:part name="result" element="tns:Stored"/>
+    <wsdl:part name="preview" element="tns:Preview"/>
+  </wsdl:message>
+  <wsdl:portType name="PT">
+    <wsdl:operation name="Store"><wsdl:input message="tns:StoreIn"/><wsdl:output message="tns:StoreOut"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Store">
+      <soap:operation soapAction="urn:files#Store"/>
+      <wsdl:input>
+        <mime:multipartRelated>
+          <mime:part><soap:body use="literal"/></mime:part>
+          <mime:part><mime:content part="file" type="application/octet-stream"/></mime:part>
+          <mime:part><mime:content part="sig" type="application/pkcs7-signature"/></mime:part>
+        </mime:multipartRelated>
+      </wsdl:input>
+      <wsdl:output>
+        <mime:multipartRelated>
+          <mime:part><soap:body use="literal"/></mime:part>
+          <mime:part><mime:content part="preview" type="image/png"/></mime:part>
+        </mime:multipartRelated>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:B"><soap:address location="http://localhost/files"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

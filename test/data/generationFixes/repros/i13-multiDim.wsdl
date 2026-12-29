@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/"
+    xmlns:tns="urn:o" targetNamespace="urn:o">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:o">
+      <xsd:import namespace="http://schemas.xmlsoap.org/soap/encoding/"/>
+      <xsd:complexType name="ArrayOfString2D">
+        <xsd:complexContent>
+          <xsd:restriction base="soapenc:Array">
+            <xsd:attribute ref="soapenc:arrayType" wsdl:arrayType="xsd:string[,]"/>
+          </xsd:restriction>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfArrayOfString">
+        <xsd:complexContent>
+          <xsd:restriction base="soapenc:Array">
+            <xsd:attribute ref="soapenc:arrayType" wsdl:arrayType="xsd:string[][]"/>
+          </xsd:restriction>
+        </xsd:complexContent>
+      </xsd:complexType>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="GridIn"><wsdl:part name="grid" type="tns:ArrayOfString2D"/></wsdl:message>
+  <wsdl:message name="JaggedIn"><wsdl:part name="rows" type="tns:ArrayOfArrayOfString"/></wsdl:message>
+  <wsdl:portType name="PT">
+    <wsdl:operation name="Grid"><wsdl:input message="tns:GridIn"/></wsdl:operation>
+    <wsdl:operation name="Jagged"><wsdl:input message="tns:JaggedIn"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Grid">
+      <soap:operation soapAction="urn:o/Grid"/>
+      <wsdl:input><soap:body use="encoded" namespace="urn:o" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></wsdl:input>
+    </wsdl:operation>
+    <wsdl:operation name="Jagged">
+      <soap:operation soapAction="urn:o/Jagged"/>
+      <wsdl:input><soap:body use="encoded" namespace="urn:o" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></wsdl:input>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="S"><wsdl:port name="P" binding="tns:B"><soap:address location="http://h/p"/></wsdl:port></wsdl:service>
+</wsdl:definitions>
