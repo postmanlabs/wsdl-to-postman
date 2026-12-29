@@ -197,7 +197,8 @@ describe('Issue 8: a ref to a global element of a built-in type', function() {
           requests = getRequests(getCollection(result)).filter((request) => {
             return request.name.startsWith('MessageContractRequestReply');
           });
-        expect(requests).to.have.length(20);
+        // Two per port: basicHttpEndpoint is added (issue 49), the net.tcp ones are skipped (issue 51).
+        expect(requests).to.have.length(18);
         requests.forEach((request) => {
           [getRequestBody(request)].concat(getExamples(request).map((example) => { return example.body; }))
             .filter((body) => { return body.includes('CustomWrapperName'); })

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:t" targetNamespace="urn:t">
+  <wsdl:types><xsd:schema targetNamespace="urn:t" elementFormDefault="qualified"><xsd:element name="Ping"><xsd:complexType><xsd:sequence><xsd:element name="v" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element><xsd:element name="PingResponse" type="xsd:string"/></xsd:schema></wsdl:types>
+  <wsdl:message name="In"><wsdl:part name="p" element="tns:Ping"/></wsdl:message>
+  <wsdl:message name="Out"><wsdl:part name="p" element="tns:PingResponse"/></wsdl:message>
+  <wsdl:portType name="PT"><wsdl:operation name="Ping"><wsdl:input message="tns:In"/><wsdl:output message="tns:Out"/></wsdl:operation></wsdl:portType>
+  <wsdl:binding name="B" type="tns:PT"><soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/><wsdl:operation name="Ping"><soap:operation soapAction="urn:t#Ping"/><wsdl:input><soap:body use="literal"/></wsdl:input><wsdl:output><soap:body use="literal"/></wsdl:output></wsdl:operation></wsdl:binding>
+  <wsdl:service name="ProdService"><wsdl:port name="Prod" binding="tns:B"><soap:address location="https://api.example.com/ws/ping"/></wsdl:port></wsdl:service>
+  <wsdl:service name="TestService"><wsdl:port name="Test" binding="tns:B"><soap:address location="https://test.example.com/ws/ping"/></wsdl:port></wsdl:service>
+</wsdl:definitions>

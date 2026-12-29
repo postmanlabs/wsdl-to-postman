@@ -125,6 +125,42 @@ function getRequests(group) {
 }
 
 /**
+ * Returns the URL of a v3 or v2.1 request as written, e.g. {{ProdBaseUrl}}/ws/ping
+ * @param {object} request the request item
+ * @returns {string} the URL, undefined when the request has none
+ */
+function getRequestUrl(request) {
+  if (request.$kind) {
+    return request.url;
+  }
+  const url = request.request && request.request.url;
+  if (!url || typeof url === 'string') {
+    return url || undefined;
+  }
+  return url.raw || (url.host || []).join('.') + (url.path || []).map((segment) => { return '/' + segment; }).join('');
+}
+
+/**
+ * Describes the variables, folders and requests of a v3 or v2.1 collection
+ * @param {object} collection the collection
+ * @returns {object} { variables: [{ key, value }], items: [{ folder, requests: [[name, url]] }, or [name, url]] }
+ */
+function getLayout(collection) {
+  const describe = (item) => {
+    const isFolder = item.$kind === 'collection' || (Array.isArray(item.item) && !item.request);
+    return isFolder ?
+      { folder: item.name, requests: (item.items || item.item).map(describe) } :
+      [item.name, getRequestUrl(item)];
+  };
+  return {
+    variables: (collection.variables || collection.variable || []).map((variable) => {
+      return { key: variable.key, value: variable.value };
+    }),
+    items: (collection.items || collection.item || []).map(describe)
+  };
+}
+
+/**
  * Returns the request body text of a v3 or v2.1 request
  * @param {object} request the request item
  * @returns {string} the body, or undefined
@@ -323,6 +359,8 @@ module.exports = {
   getCollection,
   getRequests,
   getRequestBody,
+  getRequestUrl,
+  getLayout,
   getExamples,
   getAllBodies,
   buildWsdl,

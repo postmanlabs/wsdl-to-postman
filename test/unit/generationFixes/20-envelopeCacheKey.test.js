@@ -182,7 +182,8 @@ describe('Issue 20 envelope cache key covers every input that shapes the envelop
           requests = getRequests(getCollection(result)).filter((request) => {
             return request.name === 'MessageContractRequestReply';
           });
-        expect(requests).to.have.lengthOf(10);
+        // One per port: basicHttpEndpoint is added (issue 49), the net.tcp ones are skipped (issue 51).
+        expect(requests).to.have.lengthOf(9);
         requests.forEach((request) => {
           expect(getRequestBody(request)).to.include('wsse:Security');
           expect(getExamples(request)[0].body).to.not.include('wsse:Security');

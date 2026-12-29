@@ -125,6 +125,8 @@ describe('Issue 36: WSDL 2.0 interface operations bound by the default binding r
           }));
         expect(folders).to.deep.equal({
           soapEndpoint: ['getItem', 'clear', 'raw', 'audit', 'ping'],
+          // The mirror service's endpoint applies the same binding, so it gets a copy (issue 49).
+          mirrorEndpoint: ['getItem', 'clear', 'raw', 'audit', 'ping'],
           // The HTTP binding lists none, so all follow interface order: own operations, then inherited breadth-first.
           httpEndpoint: ['clear', 'raw', 'audit', 'ping', 'getItem']
         });
@@ -237,16 +239,21 @@ describe('Issue 36: WSDL 2.0 interface operations bound by the default binding r
           wcf = await convertFolder(readFolder(path.join(CORPUS_DIR, 'wcf'), 'tempuri.org.wsdl'), { requestType }),
           wcfNames = getRequests(getCollection(wcf.result)).map((request) => { return request.name; });
         expect(new WsdlInformationService11().getEffectiveBindingOperations).to.equal(undefined);
+        // Every port gets a copy of its binding's requests (issue 49): 10 Greeter ports, 2 Doc_Lit_Bare ports (a third
+        // one has the address of another).
         expect(getRequests(getCollection(result)).map((request) => { return request.name; }))
-          .to.deep.equal(WSDL11_HELLO_WORLD_NAMES);
-        expect(wcfNames).to.have.length(13 * 10);
+          .to.deep.equal([].concat(...new Array(10).fill(WSDL11_HELLO_WORLD_NAMES.slice(0, 7)),
+            WSDL11_HELLO_WORLD_NAMES.slice(7), WSDL11_HELLO_WORLD_NAMES.slice(7)));
+        // basicHttpEndpoint is added (issue 49) and the two net.tcp bindings are skipped (issue 51).
+        expect(wcfNames).to.have.length(13 * 9);
         expect(wcfNames.slice(0, 13)).to.deep.equal(['EchoWithTimeout', 'MessageRequestReply', 'Echo', 'EchoComplex',
           'TestFault', 'ThrowInvalidOperationException', 'GetDataUsingDataContract', 'ValidateMessagePropertyHeaders',
           'UserGetAuthToken', 'UserGamePlayGetList', 'MessageContractRequestReply',
           'MessageContractRequestReplyNotWrapped', 'EchoHttpRequestMessageProperty']);
         if (requestType === 'SOAP') {
           expect(result.warnings).to.deep.equal([]);
-          expect(wcf.result.warnings).to.deep.equal([]);
+          expect(wcf.result.warnings.map((warning) => { return warning.code; }))
+            .to.deep.equal(['NON_HTTP_TRANSPORT_SKIPPED', 'NON_HTTP_TRANSPORT_SKIPPED']);
         }
       });
     });
