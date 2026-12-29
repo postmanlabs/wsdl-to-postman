@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:b" targetNamespace="urn:b">
+  <types>
+    <xsd:schema targetNamespace="urn:b" elementFormDefault="qualified">
+      <xsd:element name="Reqb"><xsd:complexType><xsd:sequence><xsd:element name="from_b" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+    </xsd:schema>
+  </types>
+  <message name="Mb"><part name="parameters" element="tns:Reqb"/></message>
+  <portType name="PTb"><operation name="Opb"><input message="tns:Mb"/></operation></portType>
+  <binding name="B" type="tns:PTb">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="Opb"><soap:operation soapAction="urn:b#Opb"/><input><soap:body use="literal"/></input></operation>
+  </binding>
+</definitions>

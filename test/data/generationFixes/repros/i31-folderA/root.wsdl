@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:a="urn:a" xmlns:b="urn:b" xmlns:tns="urn:root" targetNamespace="urn:root">
+  <import namespace="urn:a" location="a.wsdl"/>
+  <import namespace="urn:b" location="b.wsdl"/>
+  <binding name="BBinding" type="a:PT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="Op"><soap:operation soapAction="urn:b#Op"/><input><soap:body use="literal"/></input></operation>
+  </binding>
+  <service name="S"><port name="BPort" binding="tns:BBinding"><soap:address location="http://localhost/b"/></port></service>
+</definitions>

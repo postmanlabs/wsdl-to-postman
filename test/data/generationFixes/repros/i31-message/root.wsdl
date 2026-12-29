@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:a="urn:a" xmlns:b="urn:b" xmlns:tns="urn:root" targetNamespace="urn:root">
+  <import namespace="urn:a" location="a.wsdl"/>
+  <import namespace="urn:b" location="b.wsdl"/>
+  <portType name="PT">
+    <operation name="Op"><input message="b:M"/><output message="b:M"/><fault name="F" message="b:F"/></operation>
+    <operation name="Multi"><input message="b:N"/><output message="b:N"/></operation>
+  </portType>
+  <binding name="B" type="tns:PT">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="Op"><soap:operation soapAction="urn:root#Op"/>
+      <input><soap:header message="b:H" part="h" use="literal"><soap:headerfault message="b:F" part="f" use="literal"/></soap:header><soap:body use="literal"/></input>
+      <output><soap:header message="b:H" part="h" use="literal"/><soap:body use="literal"/></output>
+      <fault name="F"><soap:fault name="F" use="literal"/></fault></operation>
+    <operation name="Multi"><soap:operation soapAction="urn:root#Multi"/>
+      <input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+  </binding>
+  <service name="S"><port name="P" binding="tns:B"><soap:address location="http://localhost/p"/></port></service>
+</definitions>

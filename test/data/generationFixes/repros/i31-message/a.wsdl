@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:a" targetNamespace="urn:a">
+  <types>
+    <xsd:schema targetNamespace="urn:a" elementFormDefault="qualified">
+      <xsd:element name="Reqa"><xsd:complexType><xsd:sequence><xsd:element name="from_a" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="Heada" type="xsd:string"/>
+      <xsd:element name="Faulta" type="xsd:string"/>
+    </xsd:schema>
+  </types>
+  <message name="M"><part name="parameters" element="tns:Reqa"/></message>
+  <message name="N"><part name="first" element="tns:Reqa"/><part name="second" element="tns:Heada"/></message>
+  <message name="H"><part name="h" element="tns:Heada"/></message>
+  <message name="F"><part name="f" element="tns:Faulta"/></message>
+</definitions>
