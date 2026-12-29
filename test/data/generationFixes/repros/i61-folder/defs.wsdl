@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:d" targetNamespace="urn:d">
+  <documentation>Imported <![CDATA[<defs> & docs]]></documentation>
+  <types>
+    <xs:schema targetNamespace="urn:d" elementFormDefault="qualified">
+      <xs:import namespace="urn:x" schemaLocation="types.xsd"/>
+      <xs:element name="Ping">
+        <xs:annotation><xs:documentation><![CDATA[a & b <c attr="1>]]></xs:documentation></xs:annotation>
+        <xs:complexType><xs:sequence><xs:element name="value" type="xs:string"/><xs:element xmlns:x="urn:x" ref="x:Extra"/></xs:sequence></xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </types>
+  <message name="PingIn"><part name="p" element="tns:Ping"/></message>
+  <portType name="PT"><operation name="Ping"><documentation><![CDATA[Sends a <Ping> & waits]]></documentation><input message="tns:PingIn"/><output message="tns:PingIn"/></operation></portType>
+</definitions>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original WSDL 2.0 fixture written for the SOAP parser spike. -->
+<description xmlns="http://www.w3.org/ns/wsdl"
+             targetNamespace="urn:acme:reservations"
+             xmlns:tns="urn:acme:reservations"
+             xmlns:wsoap="http://www.w3.org/ns/wsdl/soap"
+             xmlns:wsdlx="http://www.w3.org/ns/wsdl-extensions"
+             xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <types>
+    <xs:schema targetNamespace="urn:acme:reservations" elementFormDefault="qualified">
+      <xs:element name="checkAvailability">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="checkInDate" type="xs:date"/>
+            <xs:element name="checkOutDate" type="xs:date"/>
+            <xs:element name="roomType" type="tns:RoomType"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="checkAvailabilityResponse" type="xs:double"/>
+      <xs:element name="invalidDataError" type="xs:string"/>
+      <xs:simpleType name="RoomType">
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="single"/>
+          <xs:enumeration value="double"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:schema>
+  </types>
+  <interface name="reservationInterface">
+    <documentation>7</documentation>
+    <fault name="invalidDataFault" element="tns:invalidDataError"/>
+    <operation name="opCheckAvailability" pattern="http://www.w3.org/ns/wsdl/in-out" wsdlx:safe="true">
+      <documentation>42</documentation>
+      <input messageLabel="In" element="tns:checkAvailability"/>
+      <output messageLabel="Out" element="tns:checkAvailabilityResponse"/>
+      <outfault ref="tns:invalidDataFault" messageLabel="Out"/>
+    </operation>
+  </interface>
+  <binding name="reservationSOAPBinding" interface="tns:reservationInterface"
+           type="http://www.w3.org/ns/wsdl/soap"
+           wsoap:protocol="http://www.w3.org/2003/05/soap/bindings/HTTP/">
+    <documentation><x:info xmlns:x="urn:x"/></documentation>
+    <fault ref="tns:invalidDataFault" wsoap:code="soap:Sender"/>
+    <operation ref="tns:opCheckAvailability" wsoap:mep="http://www.w3.org/2003/05/soap/mep/soap-response"/>
+  </binding>
+  <service name="reservationService" interface="tns:reservationInterface">
+    <documentation>2024</documentation>
+    <endpoint name="reservationEndpoint" binding="tns:reservationSOAPBinding"
+              address="https://example.test/reservation/"><documentation>true</documentation></endpoint>
+  </service>
+</description>
