@@ -115,7 +115,8 @@ describe('Issue 37: WSDL 2.0 operations and faults inherited through interface/@
         // a's own opA, then opB inherited from b, which extends a again.
         expect(requests.map((request) => { return request.name; })).to.deep.equal(['opA', 'opB']);
         if (requestType === 'SOAP') {
-          expect(result.warnings).to.deep.equal([]);
+          // The fixture's wsoap:version="2.0" is reported since issue 38.
+          expect(result.warnings.map((warning) => { return warning.code; })).to.deep.equal(['UNKNOWN_SOAP_VERSION']);
         }
       });
 
@@ -125,7 +126,9 @@ describe('Issue 37: WSDL 2.0 operations and faults inherited through interface/@
         expect(status.result).to.equal(true);
         expect(names).to.include('opC');
         if (requestType === 'SOAP') {
-          expect(result.warnings[0]).to.deep.equal({
+          // The binding, read first, reports its wsoap:version="2.0" since issue 38.
+          expect(result.warnings[0].code).to.equal('UNKNOWN_SOAP_VERSION');
+          expect(result.warnings[1]).to.deep.equal({
             code: 'INTERFACE_NOT_FOUND',
             message: 'Interface "c" extends interface "tns:missing", which is not defined. Defined interfaces: a, b, ' +
               'c. Nothing is inherited from it.',
@@ -165,14 +168,15 @@ describe('Issue 37: WSDL 2.0 operations and faults inherited through interface/@
   });
 
   it('a defaulted operation whose fault has no schema element converts without a fault example', async function () {
-    // Until #39: #any, #none, #other or an undeclared element gives no fault example instead of failing.
-    for (const element of ['#any', '#none', '#other', 'tns:undeclared']) {
+    // #any, #none and #other name no detail element (issue 39); an undeclared one gets a placeholder example.
+    for (const [element, faultExamples] of [['#any', []], ['#none', []], ['#other', []],
+      ['tns:undeclared', ['b fault - undeclared']]]) {
       const content = readRepro('i37-contentModelFault.wsdl').replace('element="#any"', `element="${element}"`);
       for (const requestType of MODES) {
         const { status, requests } = await convert(content, requestType);
         expect(status.result, `${element} ${requestType}`).to.equal(true);
         expect(requests.map((request) => { return [request.name, getExampleNames(request)]; }),
-          `${element} ${requestType}`).to.deep.equal([['a', ['a response']], ['b', ['b response']]]);
+          `${element} ${requestType}`).to.deep.equal([['a', ['a response']], ['b', ['b response', ...faultExamples]]]);
       }
     }
   });

@@ -57,6 +57,8 @@ const expect = require('chai').expect,
   // The definitions whose references name a namespace that does not define them, on purpose or by mistake.
   KNOWN_MISMATCHED = [
     'repros/i31-foreignPrefix.wsdl',
+    // Its x:f outfault ref names a namespace without that fault, on purpose (issue 39).
+    'repros/i39-namespaces',
     'validWSDLs11/mergedW3.wsdl'
   ];
 

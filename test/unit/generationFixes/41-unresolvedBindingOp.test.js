@@ -84,9 +84,10 @@ describe('Issue 41: a WSDL 2.0 binding operation whose ref does not resolve', fu
         expect(getRequestBody(opC)).to.include('<tns:thing xmlns:tns="urn:acme:broken">The element or type could ' +
           'not be found tns:thing</tns:thing>');
         if (requestType === 'SOAP') {
+          // The fixture's wsoap:version="2.0" is reported since issue 38.
           expect(result.warnings.map((warning) => { return warning.code; }))
-            .to.deep.equal(['INTERFACE_NOT_FOUND', 'INTERFACE_OPERATION_NOT_FOUND']);
-          expect(result.warnings[1]).to.deep.equal({
+            .to.deep.equal(['UNKNOWN_SOAP_VERSION', 'INTERFACE_NOT_FOUND', 'INTERFACE_OPERATION_NOT_FOUND']);
+          expect(result.warnings[2]).to.deep.equal({
             code: 'INTERFACE_OPERATION_NOT_FOUND',
             message: 'Binding "brokenBinding" references operation "tns:noSuchOperation", but interface "c" has no ' +
               'such operation, declared or inherited. Interface operations: opC. The request has a placeholder ' +

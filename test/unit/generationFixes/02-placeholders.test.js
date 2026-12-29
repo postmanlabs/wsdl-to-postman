@@ -123,8 +123,10 @@ describe('Issue 2: an unresolved part root is that element in its namespace', fu
 
     it(`renders a missing WSDL 2.0 input element in its namespace (${requestType})`, async function() {
       const { result } = await convertWsdl(readRepro('i2-wsdl20.wsdl'), { requestType });
-      expect(getRequestBody(getRequest(result, 'Submit'))).to.include('<tns:NotDeclared xmlns:tns="urn:ex20">' +
-        'The element or type could not be found tns:NotDeclared</tns:NotDeclared>');
+      // A binding without wsoap:version is SOAP 1.2 (issue 38).
+      expect(getRequestBody(getRequest(result, 'Submit', 'soap12')))
+        .to.include('<tns:NotDeclared xmlns:tns="urn:ex20">' +
+          'The element or type could not be found tns:NotDeclared</tns:NotDeclared>');
     });
   });
 });

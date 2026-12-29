@@ -424,13 +424,15 @@ describe('Issue 23: a message with no parts gets a SOAP envelope', function () {
   it('a WSDL 2.0 #none message, or one without an element, gets an empty Body', async function () {
     const content = WSDL20,
       none = await getOperation(content, 'PingNone', 'SOAP'),
-      noElement = await getOperation(content, 'PingNoElement', 'SOAP');
-    // Since issue 36 (the issue 43 piece it needs), #none is a message without content.
-    expect(flatten(none.body)).to.equal(EMPTY_BODY);
-    expect(flatten(none.examples[0].body)).to.equal(`<soap:Envelope xmlns:soap="${SOAP11}"><soap:Body>` +
-      '<tns:Pong xmlns:tns="urn:ping"><tns:note>string</tns:note></tns:Pong></soap:Body></soap:Envelope>');
-    expect(flatten(noElement.body)).to.equal(EMPTY_BODY);
-    expect(flatten(noElement.examples[0].body)).to.equal(EMPTY_BODY);
+      noElement = await getOperation(content, 'PingNoElement', 'SOAP'),
+      // Since issue 36 (the issue 43 piece it needs), #none is a message without content; since issue 38 the
+      // binding, which has no wsoap:version, is SOAP 1.2.
+      emptyBody12 = `<soap12:Envelope xmlns:soap12="${SOAP12}"><soap12:Body/></soap12:Envelope>`;
+    expect(flatten(none.body)).to.equal(emptyBody12);
+    expect(flatten(none.examples[0].body)).to.equal(`<soap12:Envelope xmlns:soap12="${SOAP12}"><soap12:Body>` +
+      '<tns:Pong xmlns:tns="urn:ping"><tns:note>string</tns:note></tns:Pong></soap12:Body></soap12:Envelope>');
+    expect(flatten(noElement.body)).to.equal(emptyBody12);
+    expect(flatten(noElement.examples[0].body)).to.equal(emptyBody12);
   });
 });
 

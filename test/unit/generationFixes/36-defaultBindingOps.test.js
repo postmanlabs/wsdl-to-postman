@@ -75,7 +75,8 @@ describe('Issue 36: WSDL 2.0 interface operations bound by the default binding r
       it('a binding without operations binds every interface operation', async function () {
         const { result, requests } = await convert(readRepro('i36.wsdl'), requestType);
         expect(requests.map((request) => { return request.name; })).to.deep.equal(['greet']);
-        // The envelope is SOAP 1.1 until #38 makes a binding without wsoap:version SOAP 1.2.
+        // A binding without wsoap:version is SOAP 1.2 (issue 38).
+        expect(getRequestBody(requests[0])).to.include('<soap12:Envelope ');
         expect(getBodyContent(getRequestBody(requests[0])))
           .to.equal('    <tns:greet xmlns:tns="urn:acme">string</tns:greet>');
         expect(getExamples(requests[0]).map((example) => { return example.name; })).to.deep.equal(['greet response']);
@@ -320,10 +321,11 @@ describe('Issue 36: WSDL 2.0 interface operations bound by the default binding r
       listed = readRepro('i36.wsdl').replace(/element="tns:greet(ing)?"/g, 'element="#none"')
         .replace('wsoap:protocol="http://www.w3.org/2003/05/soap/bindings/HTTP/"/>',
           'wsoap:protocol="http://www.w3.org/2003/05/soap/bindings/HTTP/"><operation ref="tns:greet"/></binding>'),
+      // Both bindings have no wsoap:version, so they are SOAP 1.2 (issue 38).
       emptyEnvelope = '<?xml version="1.0" encoding="utf-8"?>\n' +
-        '<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">\n' +
-        '  <soap:Body/>\n' +
-        '</soap:Envelope>\n';
+        '<soap12:Envelope xmlns:soap12="http://www.w3.org/2003/05/soap-envelope">\n' +
+        '  <soap12:Body/>\n' +
+        '</soap12:Envelope>\n';
     ['clear', 'raw'].forEach((name) => {
       const request = soap.find((item) => { return item.name === name && item.$kind === 'soap-request'; });
       expect(getRequestBody(request), name).to.equal(emptyEnvelope);
@@ -356,9 +358,10 @@ describe('Issue 36: WSDL 2.0 interface operations bound by the default binding r
       imports = await validateConversion(readFolder(path.join(CORPUS_DIR, 'wsdl20/imports'), 'root.wsdl')),
       inheritance = await validateConversion([{ fileName: '/s.wsdl',
         content: require('fs').readFileSync(path.join(CORPUS_DIR, 'wsdl20/inheritance.wsdl'), 'utf8') }]);
+    // Every binding but mixed's lacks wsoap:version, so it is SOAP 1.2 (issue 38).
     [single, reusable, imports].forEach((validation) => {
       expect(validation).to.deep.equal({
-        endpoints: [{ name: 'greet', endpoint: 'POST soap greet', mismatches: [], responses: [[]] }],
+        endpoints: [{ name: 'greet', endpoint: 'POST soap12 greet', mismatches: [], responses: [[]] }],
         missing: []
       });
     });
@@ -373,11 +376,11 @@ describe('Issue 36: WSDL 2.0 interface operations bound by the default binding r
     // clear and raw both send an empty Body to one endpoint without a SOAPAction, so both match the first, as
     // issue 23 decided; HTTP-binding requests are not matched to their operations, as before.
     expect(inheritance.endpoints.slice(0, 5)).to.deep.equal([
-      { name: 'getItem', endpoint: 'POST soap getItem', mismatches: [], responses: [[], []] },
-      { name: 'clear', endpoint: 'POST soap clear', mismatches: [], responses: [[]] },
-      { name: 'raw', endpoint: 'POST soap clear', mismatches: [], responses: [[]] },
-      { name: 'audit', endpoint: 'POST soap audit', mismatches: [], responses: [] },
-      { name: 'ping', endpoint: 'POST soap ping', mismatches: [], responses: [[]] }
+      { name: 'getItem', endpoint: 'POST soap12 getItem', mismatches: [], responses: [[], []] },
+      { name: 'clear', endpoint: 'POST soap12 clear', mismatches: [], responses: [[]] },
+      { name: 'raw', endpoint: 'POST soap12 clear', mismatches: [], responses: [[]] },
+      { name: 'audit', endpoint: 'POST soap12 audit', mismatches: [], responses: [] },
+      { name: 'ping', endpoint: 'POST soap12 ping', mismatches: [], responses: [[]] }
     ]);
     expect(inheritance.missing).to.deep.equal([]);
   });

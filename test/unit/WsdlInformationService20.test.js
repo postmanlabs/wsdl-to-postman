@@ -11,7 +11,9 @@ const
   } = require('../../lib/WSDLObject'),
   {
     getServices,
-    getBindings
+    getBindings,
+    getNamespaceByURL,
+    getAllNamespaces
   } = require('../../lib/WsdlParserCommon'),
   {
     XMLParser
@@ -462,22 +464,33 @@ describe('WSDL 2.0 parser  getBindingInfoFromBindingTag', function () {
 </wsdl2:description>
 `,
       informationService = new WsdlInformationService20(),
-      xmlParser = new XMLParser(),
-      soapNamespace = {
-        key: 'soap',
-        url: 'http://schemas.xmlsoap.org/wsdl/soap/',
-        isDefault: 'false'
-      };
+      xmlParser = new XMLParser();
+    // The namespaces the parser finds: wsoap:version="1.1" is read through the second prefix of the SOAP namespace,
+    // as a binding without a version is SOAP 1.2 (issue 38).
     let parsed = xmlParser.parseToObject(simpleInput),
+      soapNamespace = getNamespaceByURL(parsed, informationService.SOAPNamesapceURL, informationService.RootTagName),
       binding = getBindings(
         parsed,
         informationService.RootTagName
       )[0],
-      bindingInfo = informationService.getBindingInfoFromBindingTag(binding, soapNamespace);
+      bindingInfo = informationService.getBindingInfoFromBindingTag(binding, soapNamespace, undefined, undefined,
+        getAllNamespaces(parsed, informationService.RootTagName));
 
     expect(bindingInfo.protocol).to.equal('soap');
     expect(bindingInfo.verb).to.equal('POST');
     expect(bindingInfo.bindingName).to.equal('SayHelloSoap11Binding');
+
+    // Without a version, wsoap:protocol decides, whichever prefix of the SOAP namespace carries it.
+    [['http://www.w3.org/2006/01/soap11/bindings/HTTP/', 'soap'],
+      ['http://www.w3.org/2003/05/soap/bindings/HTTP/', 'soap12']].forEach(([protocolURI, protocol]) => {
+      const withProtocol = xmlParser.parseToObject(simpleInput.replace('wsoap:version="1.1"',
+        `wsoap:protocol="${protocolURI}"`));
+      expect(informationService.getBindingInfoFromBindingTag(
+        getBindings(withProtocol, informationService.RootTagName)[0],
+        getNamespaceByURL(withProtocol, informationService.SOAPNamesapceURL, informationService.RootTagName),
+        undefined, undefined, getAllNamespaces(withProtocol, informationService.RootTagName)).protocol, protocolURI)
+        .to.equal(protocol);
+    });
   });
 });
 
