@@ -42,7 +42,7 @@ const expect = require('chai').expect,
   // Kept out of repros/: the form body is not an envelope, which the corpus-wide body checks expect.
   URLENCODED_HTTP = readRepro('i23-http.wsdl').replace('<mime:content type="text/xml"/>',
     '<mime:content type="application/x-www-form-urlencoded"/>'),
-  // Kept out of repros/: #none and a missing element still give an <error> placeholder (issue 43, next batch).
+  // PingNone uses #none; PingNoElement's input has no element attribute, which means #other (Part 1 section 2.5.3).
   WSDL20 = `<?xml version="1.0" encoding="UTF-8"?>
 <description xmlns="http://www.w3.org/ns/wsdl" xmlns:wsoap="http://www.w3.org/ns/wsdl/soap"
     xmlns:tns="urn:ping" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:ping">
@@ -421,17 +421,16 @@ describe('Issue 23: a message with no parts gets a SOAP envelope', function () {
     }
   });
 
-  it('WSDL 2.0 #none and a missing element are left to issue 43: their envelopes are unchanged', async function () {
+  it('a WSDL 2.0 #none message, or one without an element, gets an empty Body', async function () {
     const content = WSDL20,
       none = await getOperation(content, 'PingNone', 'SOAP'),
       noElement = await getOperation(content, 'PingNoElement', 'SOAP');
-    // Not a WSDL 1.1 message without parts: the parser gives an error element, which issue 23 does not reshape.
-    expect(flatten(none.body)).to.equal(`<soap:Envelope xmlns:soap="${SOAP11}"><soap:Body>` +
-      '<error>The element or type could not be found #none</error></soap:Body></soap:Envelope>');
+    // Since issue 36 (the issue 43 piece it needs), #none is a message without content.
+    expect(flatten(none.body)).to.equal(EMPTY_BODY);
     expect(flatten(none.examples[0].body)).to.equal(`<soap:Envelope xmlns:soap="${SOAP11}"><soap:Body>` +
       '<tns:Pong xmlns:tns="urn:ping"><tns:note>string</tns:note></tns:Pong></soap:Body></soap:Envelope>');
-    expect(flatten(noElement.examples[0].body)).to.equal(`<soap:Envelope xmlns:soap="${SOAP11}"><soap:Body>` +
-      '<error>The element or type could not be found #none</error></soap:Body></soap:Envelope>');
+    expect(flatten(noElement.body)).to.equal(EMPTY_BODY);
+    expect(flatten(noElement.examples[0].body)).to.equal(EMPTY_BODY);
   });
 });
 

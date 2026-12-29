@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<description xmlns="http://www.w3.org/ns/wsdl" targetNamespace="urn:acme" xmlns:tns="urn:acme"
+  xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:wsoap="http://www.w3.org/ns/wsdl/soap">
+  <types><xs:schema targetNamespace="urn:acme" elementFormDefault="qualified"><xs:element name="r" type="xs:string"/></xs:schema></types>
+  <interface name="I"><fault name="F" element="#any"/>
+    <operation name="a"><input messageLabel="In" element="tns:r"/><output messageLabel="Out" element="tns:r"/></operation>
+    <operation name="b"><input messageLabel="In" element="tns:r"/><output messageLabel="Out" element="tns:r"/><outfault ref="tns:F" messageLabel="Out"/></operation>
+  </interface>
+  <binding name="S11" interface="tns:I" type="http://www.w3.org/ns/wsdl/soap" wsoap:version="1.1"><operation ref="tns:a" wsoap:action="urn:a"/></binding>
+  <service name="s" interface="tns:I"><endpoint name="e11" binding="tns:S11" address="https://x.test/11"/></service>
+</description>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A SOAP 1.2 binding that lists one operation (with an action and a header) and defaults the others. -->
+<description xmlns="http://www.w3.org/ns/wsdl" targetNamespace="urn:shop" xmlns:tns="urn:shop"
+  xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:wsoap="http://www.w3.org/ns/wsdl/soap">
+  <types><xs:schema targetNamespace="urn:shop" elementFormDefault="qualified">
+    <xs:element name="order" type="xs:string"/><xs:element name="receipt" type="xs:string"/>
+    <xs:element name="cancel" type="xs:string"/><xs:element name="cancelled" type="xs:string"/>
+    <xs:element name="log" type="xs:string"/><xs:element name="news" type="xs:string"/>
+    <xs:element name="auth" type="xs:string"/><xs:element name="outOfStock" type="xs:string"/>
+  </xs:schema></types>
+  <interface name="shop">
+    <fault name="stockFault" element="tns:outOfStock"/>
+    <operation name="cancel" pattern="http://www.w3.org/ns/wsdl/in-out">
+      <input messageLabel="In" element="tns:cancel"/><output messageLabel="Out" element="tns:cancelled"/>
+      <outfault ref="tns:stockFault" messageLabel="Out"/>
+    </operation>
+    <operation name="news" pattern="http://www.w3.org/ns/wsdl/out-only">
+      <output messageLabel="Out" element="tns:news"/>
+    </operation>
+    <operation name="order" pattern="http://www.w3.org/ns/wsdl/in-out">
+      <input messageLabel="In" element="tns:order"/><output messageLabel="Out" element="tns:receipt"/>
+    </operation>
+    <operation name="log">
+      <input messageLabel="In" element="tns:log"/>
+    </operation>
+  </interface>
+  <binding name="shopSoap12" interface="tns:shop" type="http://www.w3.org/ns/wsdl/soap" wsoap:version="1.2"
+           wsoap:protocol="http://www.w3.org/2003/05/soap/bindings/HTTP/">
+    <operation ref="tns:order" wsoap:action="urn:shop:order">
+      <input><wsoap:header element="tns:auth" mustUnderstand="true"/></input>
+    </operation>
+  </binding>
+  <service name="shopService" interface="tns:shop">
+    <endpoint name="shopEndpoint" binding="tns:shopSoap12" address="https://example.test/shop"/>
+  </service>
+</description>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<description xmlns="http://www.w3.org/ns/wsdl" targetNamespace="urn:acme" xmlns:tns="urn:acme"
+  xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:wsoap="http://www.w3.org/ns/wsdl/soap">
+  <interface name="I"><documentation>x</documentation></interface>
+  <binding name="B" interface="tns:I" type="http://www.w3.org/ns/wsdl/soap" wsoap:version="1.1"/>
+  <service name="s" interface="tns:I"><endpoint name="ep" binding="tns:B" address="https://x.test/a"/></service>
+</description>

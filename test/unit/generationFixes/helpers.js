@@ -242,6 +242,47 @@ function isNamespaceWellFormed(xml) {
 }
 
 /**
+ * Converts folder input in HTTP mode and validates the generated requests and response examples against it
+ * @param {Array} data folder input [{fileName, content}]
+ * @returns {Promise<object>} { endpoints: [{ name, endpoint, mismatches, responses }] with the mismatch reasons of
+ *  each matched request and of its responses, missing: the endpoints reported missing }
+ */
+function validateConversion(data) {
+  return new Promise((resolve, reject) => {
+    const schemaPack = new SchemaPack({ type: 'folder', data }, { requestType: 'HTTP' });
+    schemaPack.mergeAndValidate((mergeError) => {
+      if (mergeError) {
+        return reject(mergeError);
+      }
+      schemaPack.convert((convertError, conversion) => {
+        if (convertError) {
+          return reject(convertError);
+        }
+        const items = getRequests(getCollection(conversion));
+        schemaPack.validateTransaction(items, (error, result) => {
+          if (error) {
+            return reject(error);
+          }
+          resolve({
+            endpoints: items.map((item) => {
+              const endpoint = result.requests[item.id].endpoints[0],
+                reasons = (mismatches) => { return mismatches.map((mismatch) => { return mismatch.reason; }); };
+              return endpoint ? {
+                name: item.name,
+                endpoint: endpoint.endpoint,
+                mismatches: reasons(endpoint.mismatches),
+                responses: Object.values(endpoint.responses).map((response) => { return reasons(response.mismatches); })
+              } : { name: item.name };
+            }),
+            missing: result.missingEndpoints.map((endpoint) => { return endpoint.endpoint; })
+          });
+        });
+      });
+    });
+  });
+}
+
+/**
  * Lists every corpus fixture and repro as { name, convert(options) }
  * @returns {Array} the cases
  */
@@ -288,5 +329,6 @@ module.exports = {
   getBodyContent,
   isWellFormed,
   isNamespaceWellFormed,
+  validateConversion,
   getAllCases
 };

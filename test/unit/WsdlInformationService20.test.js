@@ -242,16 +242,11 @@ describe('WSDL 2.0 parser getAbstractOperationByName', function () {
     }
   });
 
-  it('should throw an error when parsedxml is an empty object', function () {
-    try {
-      const informationService = new WsdlInformationService20();
-      informationService.getAbstractOperationByName('NumberConversionSoapType',
+  it('should get an empty object when parsedxml is an empty object', function () {
+    const informationService = new WsdlInformationService20(),
+      operation = informationService.getAbstractOperationByName('NumberConversionSoapType',
         'NumberToWords', {}, '');
-      assert.fail('we expected an error');
-    }
-    catch (error) {
-      expect(error.message).to.equal('Cannot get portType from WSDL');
-    }
+    expect(operation).to.deep.equal({});
   });
 
 
@@ -350,15 +345,9 @@ describe('WSDL 2.0 getInterfaceByInterfaceName', function () {
       expect(error.message).to.equal('Definition contains interface without required property "name".');
     }
   });
-  it('should get an error when called not found property', function () {
+  it('should get undefined when called not found property', function () {
     const informationService = new WsdlInformationService20();
-    try {
-      informationService.getInterfaceByInterfaceName('s', {}, '');
-      assert.fail('we expected an error');
-    }
-    catch (error) {
-      expect(error.message).to.equal('Cannot get interface from WSDL');
-    }
+    expect(informationService.getInterfaceByInterfaceName('s', {}, '')).to.equal(undefined);
   });
 });
 

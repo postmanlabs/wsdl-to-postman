@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- derived (urn:root) and base (urn:other) both declare an operation named "get": two operations (two QNames). -->
+<description xmlns="http://www.w3.org/ns/wsdl" targetNamespace="urn:root" xmlns:tns="urn:root"
+  xmlns:o="urn:other" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:wsoap="http://www.w3.org/ns/wsdl/soap">
+  <import namespace="urn:other" location="base.wsdl"/>
+  <types><xs:schema targetNamespace="urn:root" elementFormDefault="qualified">
+    <xs:element name="getRoot" type="xs:string"/><xs:element name="getOther" type="xs:string"/>
+    <xs:element name="ack" type="xs:string"/></xs:schema></types>
+  <interface name="derived" extends="o:base">
+    <operation name="get" pattern="http://www.w3.org/ns/wsdl/in-out">
+      <input messageLabel="In" element="tns:getRoot"/><output messageLabel="Out" element="tns:ack"/>
+    </operation>
+  </interface>
+  <binding name="derivedSoap" interface="tns:derived" type="http://www.w3.org/ns/wsdl/soap" wsoap:version="1.1"
+           wsoap:protocol="http://www.w3.org/2006/01/soap11/bindings/HTTP/">
+    <operation ref="o:get" wsoap:action="urn:other:get"/>
+  </binding>
+  <service name="svc" interface="tns:derived">
+    <endpoint name="ep" binding="tns:derivedSoap" address="https://example.test/ns"/>
+  </service>
+</description>
